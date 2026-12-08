@@ -20,6 +20,18 @@
           quiz: { id: "ef-quiz", href: "dc-circuit/electrical-fundamentals/quiz/" }
         }
       ]
+    },
+    {
+      group: "AC Circuit",
+      items: [
+        {
+          id: "ac-unit",
+          title: "AC Unit Revision",
+          meta: "20 topics · 49 worked circuits",
+          href: "ac-circuit/ac-unit/",
+          quiz: { id: "ac-quiz", href: "ac-circuit/ac-unit/quiz/" }
+        }
+      ]
     }
   ];
   var LINKS = [

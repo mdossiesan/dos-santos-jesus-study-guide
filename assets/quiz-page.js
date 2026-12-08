@@ -76,7 +76,7 @@
     head.append(
       el("span", "qnum", `${i + 1} / ${order.length}`),
       el("span", "qkind", q.kind || KIND[q.type]),
-      el("span", "qsrc", `Assessment Q${q.n}`)
+      el("span", "qsrc", q.src || `Assessment Q${q.n}`)
     );
     const title = el("h2", "qtitle", q.title);
     title.tabIndex = -1;
