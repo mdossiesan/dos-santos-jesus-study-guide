@@ -205,4 +205,30 @@
   if ("ResizeObserver" in window) new ResizeObserver(schedule).observe(document.body);
   window.SITE.reveal = reveal;
   reveal();
+
+  /* Back to top: a round button in the corner once you've scrolled down about a screen */
+  var topBtn = document.createElement("button");
+  topBtn.type = "button";
+  topBtn.className = "to-top";
+  topBtn.setAttribute("aria-label", "Back to top");
+  topBtn.title = "Back to top";
+  topBtn.innerHTML = '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 16V4M5 9l5-5 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  document.body.appendChild(topBtn);
+  topBtn.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: REDUCE ? "auto" : "smooth" });
+    var first = document.querySelector("[data-menu-open]");
+    if (first) first.focus({ preventScroll: true });
+  });
+  var fab = document.querySelector(".fab");
+  var topTick = false;
+  function placeTop() {
+    topTick = false;
+    topBtn.classList.toggle("show", window.scrollY > window.innerHeight * 0.8);
+    topBtn.classList.toggle("above-fab", !!fab && getComputedStyle(fab).display !== "none");
+  }
+  window.addEventListener("scroll", function () {
+    if (!topTick) { topTick = true; requestAnimationFrame(placeTop); }
+  }, { passive: true });
+  window.addEventListener("resize", placeTop);
+  placeTop();
 })();
