@@ -27,6 +27,16 @@
 
     const body = el("div", "body");
     if (q.prompt) body.appendChild(el("p", "prompt", q.prompt));
+    if (q.image) {
+      const fig = el("figure", "qfig");
+      const img = el("img");
+      img.src = q.image;
+      img.alt = q.imageAlt || "";
+      img.loading = "lazy";
+      fig.appendChild(img);
+      if (q.figure) fig.appendChild(el("figcaption", null, q.figure));
+      body.appendChild(fig);
+    }
 
     const api = { locked: false };
     const b = BUILDERS[q.type](q, api);

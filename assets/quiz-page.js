@@ -71,6 +71,17 @@
     }
   }
 
+  function figureFor(q, base) {
+    const fig = el("figure", "qfig");
+    const img = el("img");
+    img.src = base + q.image;
+    img.alt = q.imageAlt || "";
+    img.loading = "lazy";
+    fig.appendChild(img);
+    if (q.figure) fig.appendChild(el("figcaption", null, q.figure));
+    return fig;
+  }
+
   function renderQuestion(q, i) {
     const card = el("article", "qcard");
     const head = el("div", "qhead");
@@ -84,6 +95,7 @@
     title.setAttribute("data-focus", "");
     card.append(head, title);
     if (q.prompt) card.appendChild(el("p", "prompt", q.prompt));
+    if (q.image) card.appendChild(figureFor(q, "../"));
 
     const api = { locked: false };
     const b = BUILDERS[q.type](q, api);
