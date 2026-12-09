@@ -2,7 +2,8 @@
    Needs the page's questions.js and assets/quiz-kit.js loaded first. */
 (function () {
   const { KIND, el, button, BUILDERS, answerFor } = window.QuizKit;
-  const ALL = window.QUIZ_QUESTIONS;
+  /* questions marked quiz: false (they need a picture that isn't included) stay in the study guide only */
+  const ALL = window.QUIZ_QUESTIONS.filter(q => q.quiz !== false);
   const REDUCE = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const stage = document.getElementById("stage");
   const countEl = document.getElementById("qcount");

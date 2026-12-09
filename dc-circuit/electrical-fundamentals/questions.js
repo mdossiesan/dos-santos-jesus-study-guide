@@ -40,7 +40,7 @@
       "True. The power rating (in watts) is the most heat the resistor can get rid of without being damaged."),
 
     { n: 6, type: "match", title: "Match the component to its function",
-      prompt: "For the image of a basic electrical circuit, match each component to its function.",
+      prompt: "In a basic electrical circuit, each component does one job. Choose the component for each function.",
       placeholder: "Choose component…",
       hint: "Choose the component for each function, then check your answers.",
       rows: [
@@ -88,7 +88,7 @@
       key: "b. Permeability." },
 
     { n: 12, type: "recall", title: "Capacitor construction",
-      prompt: "The image shows the basic construction of a capacitor. Label all parts as shown. (In the assessment this is a drag-and-drop question. The image isn't included here.)",
+      prompt: "Name the parts of a basic capacitor and how they are arranged. (In the assessment you label a picture of one.)",
       answer: "A capacitor is two conductive plates separated by a dielectric (insulator), with a lead connected to each plate.",
       key: "Two conductive plates, a dielectric between them, and a lead on each plate." },
 
@@ -99,7 +99,7 @@
       key: "a. Resistance decreases as temperature increases." },
 
     { n: 14, type: "mc", title: "Fault finding at 60 mA",
-      prompt: "For the circuit shown, what is the fault if the total current flowing through the circuit is 60 mA? (The circuit isn't included here.)",
+      prompt: "R1 is in series with R2 and R3, which are connected in parallel with each other. A fault makes the total current drop to 60 mA: lower than normal, but not zero. What is the fault?",
       options: ["R2 is short circuit", "R1 is open circuit", "Either R2 or R3 is open circuit", "R1 is short circuit"],
       correct: ["c"],
       answer: "c. Either R2 or R3 is open circuit. The current dropped but didn't stop, so a parallel branch has opened.",
@@ -112,7 +112,7 @@
       key: "d. Voltage varies." },
 
     { n: 16, type: "recall", title: "Energy sources",
-      prompt: "Provide one example of each type of energy source: a. renewable, b. non-renewable.",
+      prompt: "Give one example of a renewable energy source and one example of a non-renewable energy source.",
       answer: "a. Renewable: windmills (wind). b. Non-renewable: diesel.",
       key: "Renewable: wind. Non-renewable: diesel." },
 
@@ -123,6 +123,7 @@
       key: "a, b, d." },
 
     { n: 18, type: "match", title: "Match the effects of current to the correct principle",
+      prompt: "For each description, choose the effect of electrical current it describes.",
       placeholder: "Choose effect…",
       hint: "Choose the effect for each principle, then check your answers.",
       rows: [
@@ -147,7 +148,7 @@
       answer: "d. Autotransformer. It changes voltage levels; it doesn't protect anything.",
       key: "d. Autotransformer." },
 
-    { n: 21, type: "fill", title: "Complete the sentences",
+    { n: 21, type: "fill", title: "Complete the sentences about a battery",
       prompt: "The chemical reaction in a battery produces an electromotive ______ capable of moving electrons through a conductive path. This electrical ______ has the capability to do ______ by a load. The ______ consumed is the rate of energy used by the load.",
       blanks: [
         { choices: ["force", "energy", "work", "power"], answer: "force" },
@@ -209,7 +210,7 @@
       key: "Directly; inversely." },
 
     { n: 30, type: "mc", title: "Voltage after one time constant",
-      prompt: "Given the circuit shown, what is the voltage across the capacitor after one time constant? (The circuit isn't included here.)",
+      prompt: "A capacitor charges from a 100 V DC supply through a resistor. What is the voltage across the capacitor after one time constant?",
       options: ["63.2 V", "68.2 V", "36.8 V", "31.8 V"],
       correct: ["a"],
       answer: "a. 63.2 V. A charging capacitor reaches 63.2% of the supply voltage after one time constant.",
@@ -236,8 +237,8 @@
       answer: "d. Insulation resistance tester (most likely, not confirmed). c was marked wrong in the assessment, so the answer is a or d. The analogue ohmmeter is the standard trainee test: the needle kicks towards zero, then returns to infinity as the capacitor charges. IR testers are sometimes used on high-voltage capacitors in industry, so check your course notes.",
       key: "d. Insulation resistance tester (to confirm)." },
 
-    { n: 34, type: "recall", title: "Total capacitance",
-      prompt: "Calculate total capacitance for the circuit shown. (The circuit isn't included here.)",
+    { n: 34, type: "recall", title: "Total capacitance (needs the assessment circuit)", quiz: false,
+      prompt: "Calculate the total capacitance (CT) of the capacitor circuit in the assessment. The circuit diagram isn't included here, so use this to check your answer. It's left out of the random quiz.",
       answer: "CT = 65 µF.",
       key: "CT = 65 µF." },
 
@@ -251,14 +252,15 @@
       key: "b. 2 ms." },
 
     { n: 37, type: "recall", title: "Power distribution system",
-      prompt: "Name the unidentified components of a basic electrical power distribution system. (In the assessment this is a drag-and-drop question. The image isn't included here.)",
+      prompt: "Name the stages of a basic electrical power distribution system, from where the power is generated to where it is used. (In the assessment you label a picture of one.)",
       answer: "A typical system runs from the power station (generation) through a step-up transformer, transmission lines, a substation (step-down) and a distribution transformer to the consumer.",
       key: "Power station → step-up transformer → transmission lines → substation → distribution transformer → consumer." },
 
-    { n: 38, type: "recall", title: "Time constant",
-      prompt: "What is the time constant for the circuit shown, and how long will it take to fully charge (or discharge)? (The circuit isn't included here.)",
-      answer: "TC = 59.4 ms. Fully charged in 297 ms (5 time constants).",
-      key: "TC = 59.4 ms; fully charged in 297 ms." },
+    { n: 38, type: "calc", title: "Time constant",
+      prompt: "An RC circuit has a time constant (τ) of 59.4 ms. How long does it take the capacitor to fully charge (or discharge)?",
+      fields: [{ label: "Full charge time", unit: "ms", answer: 297 }],
+      answer: "297 ms. A capacitor is fully charged (or discharged) after 5 time constants: 5 × 59.4 ms = 297 ms.",
+      key: "297 ms (5 × 59.4 ms)." },
 
     { n: 39, type: "fill", title: "Conservation of energy",
       prompt: "Energy is neither ______ nor destroyed, but only ______ from one form to another.",
@@ -276,6 +278,7 @@
       key: "a. Increase." },
 
     { n: 41, type: "match", title: "Match the circuit type to its correct application",
+      prompt: "For each application, choose the type of circuit it uses.",
       placeholder: "Choose circuit type…",
       hint: "Choose the circuit type for each application, then check your answers.",
       rows: [
@@ -327,7 +330,7 @@
       key: "d. Allow the least amount of current to flow." },
 
     { n: 47, type: "fill", title: "Fault: VR1 = 24 V, IT = 400 mA",
-      prompt: "For the circuit shown, a fault condition has made VR1 = 24 V and IT = 400 mA. (The circuit isn't included here.) Complete the sentence: the fault is ______ because current has ______.",
+      prompt: "R1 and R2 are in series across a 24 V supply. A fault makes VR1 = 24 V and IT = 400 mA. Complete the sentence: the fault is ______ because current has ______.",
       blanks: [
         { choices: FAULTS, answer: "R2 is short circuit" },
         { choices: CURRENT, answer: "increased" }
@@ -336,7 +339,7 @@
       key: "R2 is short circuit; increased." },
 
     { n: 48, type: "fill", title: "Fault: VR1 = 24 V, IT = 0 mA",
-      prompt: "For the circuit shown, a fault condition has made VR1 = 24 V and IT = 0 mA. (The circuit isn't included here.) Complete the sentence: the fault is ______ because current has ______.",
+      prompt: "R1 and R2 are in series across a 24 V supply. A fault makes VR1 = 24 V and IT = 0 mA. Complete the sentence: the fault is ______ because current has ______.",
       blanks: [
         { choices: FAULTS, answer: "R1 is open circuit" },
         { choices: CURRENT, answer: "ceased" }
@@ -360,7 +363,7 @@
       key: "b. Potentiometer: voltage. Rheostat: current." },
 
     { n: 52, type: "match", title: "Practical uses of the effects of current",
-      prompt: "Provide an example of a practical use for each effect.",
+      prompt: "For each effect of electrical current, choose a practical use of it.",
       placeholder: "Choose a use…",
       hint: "Choose a practical use for each effect, then check your answers.",
       rows: [
@@ -392,8 +395,8 @@
       answer: "b. Piezo electricity.",
       key: "b. Piezo electricity." },
 
-    { n: 57, type: "recall", title: "Total capacitance",
-      prompt: "Calculate total capacitance for the circuit shown. (The circuit isn't included here.)",
+    { n: 57, type: "recall", title: "Total capacitance (needs the assessment circuit)", quiz: false,
+      prompt: "Calculate the total capacitance (CT) of the second capacitor circuit in the assessment. The circuit diagram isn't included here, so use this to check your answer. It's left out of the random quiz.",
       answer: "CT = 8.55 µF.",
       key: "CT = 8.55 µF." },
 

@@ -9,6 +9,7 @@ window.QUIZ_QUESTIONS = [
     key: "c. Voltage." },
 
   { n: 2, type: "tf", title: "Voltage testers: true or false",
+    prompt: "Decide whether each statement about voltage testers is true or false.",
     rows: [
       ["Non-contact voltage testers operate by detecting an electric field, making operation safer due to no contact required.", true],
       ["Non-contact voltage testers will detect DC voltages only.", false],
@@ -27,6 +28,7 @@ window.QUIZ_QUESTIONS = [
     key: "c, d, e." },
 
   { n: 4, type: "match", title: "Match the test equipment to the task it is used for",
+    prompt: "For each task, choose the piece of test equipment you would use.",
     placeholder: "Choose equipment…",
     hint: "Choose the test equipment for each task, then check your answers.",
     rows: [
@@ -45,7 +47,7 @@ window.QUIZ_QUESTIONS = [
     order: ["Physical inspection of the case and leads.", "Check the calibration date (if applicable).", "Conduct a continuity test (confirm conductor serviceability).", "Test the meter on a 'known voltage source' to confirm meter operation."],
     key: "Inspect case and leads → check calibration date → continuity test → test on a known voltage source." },
 
-  { n: 6, type: "fill", title: "Complete the sentence",
+  { n: 6, type: "fill", title: "Measuring resistance with a multimeter",
     prompt: "When measuring resistance with a multimeter, the probes should be connected in ______ (series / parallel) with the component, and the circuit should be ______ (energised / de-energised).",
     blanks: [
       { choices: ["series", "parallel"], answer: "parallel" },
@@ -80,6 +82,7 @@ window.QUIZ_QUESTIONS = [
     key: "b. 0.88 Vdc." },
 
   { n: 11, type: "tf", title: "Analogue vs digital multimeters: true or false",
+    prompt: "Decide whether each statement about analogue and digital multimeters is true or false.",
     rows: [
       ["Analog multimeters require zeroing prior to resistance measurements.", true],
       ["Digital multimeters have lower input impedance (resistance) than analog multimeters for voltage measurements.", false],
@@ -107,14 +110,14 @@ window.QUIZ_QUESTIONS = [
     answer: "b. 7.50 Vdc (7.35–7.65 V with ±2%). The meter's 10 MΩ in parallel with R2's 10 MΩ gives 5 MΩ, so the 15 V splits evenly with R1. Without the meter, R2 would have 10 V.",
     key: "b. 7.50 Vdc." },
 
-  { n: 14, type: "mc", kind: "True or false", letters: false, follows: 13, title: "True or false",
-    prompt: "For the measurement in question 13, the loading effect of the meter has affected the operation of the circuit.",
+  { n: 14, type: "mc", kind: "True or false", letters: false, follows: 13, title: "Did the meter change the circuit?",
+    prompt: "Same circuit as the meter loading question: a 15 V supply across R1 (5 MΩ) and R2 (10 MΩ) in series, with a 10 MΩ multimeter connected across R2. True or false: the loading effect of the meter has affected the operation of the circuit.",
     options: ["True", "False"],
     correct: ["a"],
     answer: "True. Connecting the meter dropped R2's voltage from 10 V to 7.5 V.",
     key: "True." },
 
-  { n: 15, type: "mc", title: "Referring to meters, which of the following statements is correct?",
+  { n: 15, type: "mc", title: "Which statement about the internal resistance of meters is correct?",
     options: ["Ammeter internal resistance must be extremely low to reduce the loading effect on the circuit.", "Meter internal resistance does not affect circuit operation.", "Voltmeter internal resistance must be very low to reduce the loading effect on the circuit.", "Ammeter internal resistance must be high to reduce the loading effect on the circuit."],
     correct: ["a"],
     answer: "a. An ammeter (in series) needs very low resistance, and a voltmeter (in parallel) needs very high resistance.",
@@ -146,19 +149,19 @@ window.QUIZ_QUESTIONS = [
     answer: "b. The meter is connected to measure current. It's in series, in a break in the circuit, with correct polarity.",
     key: "b. Current." },
 
-  { n: 20, type: "mc", title: "What does the purpose of a calibration on measurement equipment ensure?",
+  { n: 20, type: "mc", title: "What does calibrating measurement equipment ensure?",
     options: ["Accuracy of measurements", "Meter serviceability", "Use by date has not expired", "All of the above"],
     correct: ["a"],
     answer: "a. Accuracy of measurements.",
     key: "a. Accuracy of measurements." },
 
-  { n: 21, type: "mc", kind: "Select three", title: "What hazards or issues may be evident if measuring devices are used incorrectly? (Select three)",
+  { n: 21, type: "mc", kind: "Select three", title: "What hazards or problems can occur if measuring devices are used incorrectly? (Select three)",
     options: ["Electric shock", "The device doesn't work, no hazards occur", "Inaccurate / false measurements", "Damage to analog tester due to incorrect polarity and range", "Elimination of the need to use PPE"],
     correct: ["a", "c", "d"],
     answer: "a, c, d.",
     key: "a, c, d." },
 
-  { n: 22, type: "mc", kind: "Select three", title: "Which of the following describe effects of electrical current and relevant industry principles for protection against current damage and metal corrosion? (Select three)",
+  { n: 22, type: "mc", kind: "Select three", title: "Which statements correctly describe effects of electrical current, and how industry protects against current damage and metal corrosion? (Select three)",
     options: ["Industry standards allow unrestricted current flow as long as personal protective equipment (PPE) is worn.", "Electrical current can accelerate corrosion in metals through electrochemical reactions, particularly in the presence of moisture, leading to material degradation and failure, addressed by use of sacrificial anodes and protective coatings. Electrical current prevents corrosion by strengthening metallic bonds once installed in a circuit.", "Excessive current can cause overheating of conductors and components, leading to insulation failure, fire risk and equipment damage, addressed through protective devices such as fuses and circuit breakers.", "Electrical current flowing through the human body can cause effects ranging from muscle contraction to fatal injury, which is why industry standards specify limits on safe touch voltages and currents."],
     correct: ["b", "c", "d"],
     answer: "b, c, d.",
