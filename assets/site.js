@@ -8,7 +8,7 @@
         {
           id: "dc-study",
           title: "DC Study Guide",
-          meta: "13 topics · 80 questions",
+          meta: "19 topics · 38 worked examples",
           href: "dc-circuit/",
           quizzes: [
             { id: "dc-quiz", label: "Measuring instruments quiz", href: "dc-circuit/measuring-instruments/quiz/" },
