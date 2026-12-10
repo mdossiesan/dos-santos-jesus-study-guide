@@ -1,39 +1,12 @@
-/* Study guide page layout: sticky bar, heading, question dropdowns, answer key. */
-/* Quiz page: sticky bar with the menu, score and controls; a short page heading; then each question drops down into a quiz card with its answer at the bottom. */
-.start-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; padding-top: 0.5rem; }
-.start-note { font-size: 0.875rem; color: var(--muted); }
-.bar-left { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
+/* DC study guide: the question dropdowns inside each topic card, and the answer key.
+   The page layout (bar, hero, chapters, topic cards) comes from assets/guide.css. */
 
-/* Sticky toolbar */
-.bar {
-  position: sticky;
-  top: env(safe-area-inset-top, 0px);
-  z-index: 5;
-  background: var(--bg);
-  border-bottom: 1px solid var(--rule);
-}
-.bar .wrap {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.625rem 1rem;
-  padding-block: 0.75rem;
-}
-.score {
-  margin: 0;
-  font-size: 0.875rem;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-.score strong { color: var(--fg); font-weight: 600; }
-.bar-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-
+/* Buttons inside questions */
 .btn {
   appearance: none;
   border: 0;
   border-radius: 999px;
-  background: var(--accent);
+  background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 75%, #7a5cff));
   color: var(--on-accent);
   font: 600 0.9375rem/1 var(--font-body);
   padding: 0.75rem 1.25rem;
@@ -47,7 +20,7 @@
 .btn.ghost {
   background: transparent;
   color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--rule);
+  box-shadow: inset 0 0 0 1px var(--g-edge, var(--rule));
 }
 .btn.ghost:hover { background: var(--accent-soft); filter: none; }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; filter: none; }
@@ -55,15 +28,12 @@
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-.btn svg { width: 1rem; height: 1rem; transition: transform 0.2s ease; }
-.btn[aria-pressed="true"] svg { transform: rotate(180deg); }
 
 /* Questions */
-main.wrap { padding-block: 0 3rem; }
 .qs { display: flex; flex-direction: column; }
-details.q { border-bottom: 1px solid var(--rule); }
+details.q { border-bottom: 1px solid var(--g-edge, var(--rule)); }
 details.q:last-child { border-bottom: 0; }
-summary {
+details.q > summary {
   list-style: none;
   display: grid;
   grid-template-columns: 2.75rem 1fr 1.5rem;
@@ -71,9 +41,9 @@ summary {
   align-items: start;
   padding: 1.125rem 0.25rem;
   cursor: pointer;
-  border-radius: 6px;
+  border-radius: 12px;
 }
-summary::-webkit-details-marker { display: none; }
+details.q > summary::-webkit-details-marker { display: none; }
 .num {
   font-family: var(--font-display);
   font-weight: 600;
@@ -109,7 +79,7 @@ summary:hover .title { color: var(--accent); }
   height: 1.25rem;
   margin-top: 0.25rem;
   color: var(--muted);
-  transition: transform 0.2s ease;
+  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 details[open] > summary .chev { transform: rotate(180deg); color: var(--accent); }
 
@@ -120,44 +90,17 @@ details[open] > summary .chev { transform: rotate(180deg); color: var(--accent);
   padding: 0 0.25rem 1.75rem calc(2.75rem + 1rem + 0.25rem);
   min-width: 0;
 }
-.key td:first-child { width: 1%; white-space: nowrap; color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
 
-footer.wrap {
-  padding-block: 1.5rem 2.5rem;
-  border-top: 1px solid var(--rule);
-  font-size: 0.8125rem;
-  color: var(--muted);
-}
+/* Answer key */
+.key td:first-child { width: 1%; white-space: nowrap; color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+.key-set td { font-weight: 600; color: var(--accent); background: var(--accent-soft); }
+.g-key .g-badge { font-size: 0.8125rem; }
 
 @media (max-width: 560px) {
-  summary { grid-template-columns: 2rem 1fr 1.25rem; gap: 0.75rem; }
+  details.q > summary { grid-template-columns: 2rem 1fr 1.25rem; gap: 0.75rem; }
   .num { font-size: 1.375rem; }
   .body { padding-left: 0.25rem; }
-  .bar .btn { padding: 0.625rem 0.875rem; font-size: 0.875rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .chev, .btn svg { transition: none; }
+  .chev { transition: none; }
 }
-
-
-/* Section headings when one page holds several question sets */
-.set-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 0.75rem 1rem;
-  padding: 2.5rem 0 0.875rem;
-  border-bottom: 2px solid var(--fg);
-  scroll-margin-top: 8rem;
-}
-.set-head:first-child { padding-top: 0.5rem; }
-.set-head h2 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(1.75rem, 5vw, 2.25rem);
-  line-height: 1.05;
-}
-.set-meta { margin: 0.25rem 0 0; font-size: 0.875rem; color: var(--muted); }
-.key-set td { font-weight: 600; color: var(--accent); background: var(--accent-soft); }
