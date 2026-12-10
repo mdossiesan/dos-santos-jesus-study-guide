@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Instrument+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=13">
+<link rel="stylesheet" href="assets/site.css?v=14">
 <script>(function(d){try{if("IntersectionObserver" in window&&!matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("js-reveal");setTimeout(function(){if(!window.SITE)d.classList.remove("js-reveal")},3000)}}catch(e){}})(document.documentElement);</script>
 <style>
   /* Home: white header with the name and links, a dark hero with a drawn circuit-board pattern,
@@ -20,6 +20,22 @@
     --hero-soft: rgba(255, 255, 255, 0.78);
     --hero-accent: #b9c9f6;
     --hero-line: rgba(255, 255, 255, 0.45);
+    /* topic colours: DC blue, AC copper, notes teal */
+    --dc: #34529c; --dc-soft: #e8edf7; --dc-on: #ffffff; --dc-glow: rgba(52, 82, 156, 0.32); --dc-wash: rgba(52, 82, 156, 0.08); --dc-line: rgba(52, 82, 156, 0.32);
+    --ac: #a8541b; --ac-soft: #f8ebe0; --ac-on: #ffffff; --ac-glow: rgba(168, 84, 27, 0.32); --ac-wash: rgba(214, 120, 48, 0.11); --ac-line: rgba(168, 84, 27, 0.32);
+    --me: #1d7468; --me-soft: #e0f2ef; --me-on: #ffffff; --me-glow: rgba(29, 116, 104, 0.3); --me-wash: rgba(29, 116, 104, 0.08); --me-line: rgba(29, 116, 104, 0.32);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --dc: #93abe6; --dc-soft: #1c2436; --dc-on: #0f1420; --dc-glow: rgba(147, 171, 230, 0.26); --dc-wash: rgba(147, 171, 230, 0.1); --dc-line: rgba(147, 171, 230, 0.36);
+      --ac: #f0a066; --ac-soft: #2b2017; --ac-on: #1a1008; --ac-glow: rgba(240, 160, 102, 0.26); --ac-wash: rgba(240, 160, 102, 0.1); --ac-line: rgba(240, 160, 102, 0.36);
+      --me: #6fd1bd; --me-soft: #142a26; --me-on: #0b1a17; --me-glow: rgba(111, 209, 189, 0.22); --me-wash: rgba(111, 209, 189, 0.09); --me-line: rgba(111, 209, 189, 0.36);
+    }
+  }
+  :root[data-theme="dark"] {
+    --dc: #93abe6; --dc-soft: #1c2436; --dc-on: #0f1420; --dc-glow: rgba(147, 171, 230, 0.26); --dc-wash: rgba(147, 171, 230, 0.1); --dc-line: rgba(147, 171, 230, 0.36);
+    --ac: #f0a066; --ac-soft: #2b2017; --ac-on: #1a1008; --ac-glow: rgba(240, 160, 102, 0.26); --ac-wash: rgba(240, 160, 102, 0.1); --ac-line: rgba(240, 160, 102, 0.36);
+    --me: #6fd1bd; --me-soft: #142a26; --me-on: #0b1a17; --me-glow: rgba(111, 209, 189, 0.22); --me-wash: rgba(111, 209, 189, 0.09); --me-line: rgba(111, 209, 189, 0.36);
   }
 
   /* Header */
@@ -113,55 +129,98 @@
   }
   .section-lede { margin: 0; color: var(--muted); }
 
-  /* What do you want to study? */
+  /* What do you want to study? One card per topic, stacked top to bottom.
+     Each card pops up as it scrolls into view (scroll-linked, see data-fade-pop in site.js). */
   .study { padding-block: clamp(3.5rem, 9vw, 6rem); scroll-margin-top: env(safe-area-inset-top, 0px); }
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; }
+  .cards { display: flex; flex-direction: column; gap: 1.125rem; }
   .card {
     position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 0.375rem;
-    min-height: 13rem;
-    padding: 1.5rem;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1.25rem 1.75rem;
+    padding: 1.625rem 1.75rem;
     border: 1px solid var(--rule);
-    border-radius: 16px;
-    background: var(--surface);
+    border-radius: 22px;
+    background: radial-gradient(30rem 13rem at 100% 0%, var(--tone-wash), transparent 70%), var(--surface);
     color: var(--fg);
-    text-decoration: none;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    transform-origin: 50% 100%;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
   }
-  .card:hover { border-color: var(--accent); box-shadow: var(--lift); transform: translateY(-3px); }
-  a.card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .card:hover { border-color: var(--tone); box-shadow: 0 24px 48px -20px var(--tone-glow); transform: translateY(-4px); }
+  .tone-dc { --tone: var(--dc); --tone-soft: var(--dc-soft); --tone-on: var(--dc-on); --tone-glow: var(--dc-glow); --tone-wash: var(--dc-wash); --tone-line: var(--dc-line); }
+  .tone-ac { --tone: var(--ac); --tone-soft: var(--ac-soft); --tone-on: var(--ac-on); --tone-glow: var(--ac-glow); --tone-wash: var(--ac-wash); --tone-line: var(--ac-line); }
+  .tone-me { --tone: var(--me); --tone-soft: var(--me-soft); --tone-on: var(--me-on); --tone-glow: var(--me-glow); --tone-wash: var(--me-wash); --tone-line: var(--me-line); }
+  .card-trace {
+    position: absolute;
+    top: -2px;
+    right: -4px;
+    width: 16rem;
+    height: 8rem;
+    color: var(--tone);
+    opacity: 0.18;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  .card:hover .card-trace { opacity: 0.34; }
   .card-icon {
-    width: 2.5rem;
-    height: 2.5rem;
-    margin-bottom: 0.75rem;
+    position: relative;
+    width: 3.75rem;
+    height: 3.75rem;
     display: grid;
     place-items: center;
-    border-radius: 10px;
-    background: var(--accent-soft);
-    color: var(--accent);
+    border-radius: 18px;
+    background: var(--tone-soft);
+    color: var(--tone);
+    box-shadow: inset 0 0 0 1px var(--tone-line);
   }
-  .card-icon svg { width: 1.375rem; height: 1.375rem; }
-  .card-kicker { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
-  .card-title { font-family: var(--font-display); font-weight: 600; font-size: 1.75rem; line-height: 1.1; }
-  .card-meta { font-size: 0.875rem; color: var(--muted); }
-  .card-go {
-    margin-top: auto;
-    padding-top: 1rem;
+  .card-icon svg { width: 1.875rem; height: 1.875rem; }
+  .card-body { position: relative; display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
+  .card-kicker { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--tone); }
+  .card-title { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: clamp(1.75rem, 4.5vw, 2.125rem); line-height: 1.05; text-wrap: balance; }
+  .card-desc { margin: 0.125rem 0 0; font-size: 0.9375rem; color: var(--muted); }
+  .card-tags { display: flex; flex-wrap: wrap; gap: 0.375rem; margin-top: 0.375rem; }
+  .tag {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    background: var(--bg);
+    border: 1px solid var(--rule);
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .card-actions { position: relative; display: flex; flex-direction: column; gap: 0.5rem; min-width: 13.5rem; }
+  .pill {
     display: inline-flex;
     align-items: center;
-    gap: 0.375rem;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.65rem 1.05rem;
+    border-radius: 999px;
     font-size: 0.875rem;
     font-weight: 600;
-    color: var(--accent);
+    text-decoration: none;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
   }
-  .card-go svg { width: 1rem; height: 1rem; transition: transform 0.2s ease; }
-  .card:hover .card-go svg { transform: translateX(3px); }
-  .card-actions { margin-top: auto; padding-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
-  .card-actions .card-go { margin-top: 0; padding-top: 0; text-decoration: none; }
-  .card-actions .card-go:hover { text-decoration: underline; text-underline-offset: 3px; }
-  .card-actions .card-go:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+  .pill svg { width: 1rem; height: 1rem; flex-shrink: 0; transition: transform 0.2s ease; }
+  .pill:hover svg { transform: translateX(3px); }
+  .pill.solid { background: var(--tone); color: var(--tone-on); }
+  .pill.solid:hover { filter: brightness(1.08); }
+  .pill.line { background: var(--surface); color: var(--tone); box-shadow: inset 0 0 0 1.5px var(--tone-line); }
+  .pill.line:hover { background: var(--tone-soft); }
+  .pill:focus-visible { outline: 2px solid var(--tone); outline-offset: 3px; }
+  @media (max-width: 680px) {
+    .card { grid-template-columns: auto minmax(0, 1fr); padding: 1.25rem; gap: 1rem; border-radius: 18px; }
+    .card-icon { width: 3.125rem; height: 3.125rem; border-radius: 15px; }
+    .card-icon svg { width: 1.5rem; height: 1.5rem; }
+    .card-actions { grid-column: 1 / -1; min-width: 0; }
+    .card-trace { width: 12rem; height: 6rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card, .pill, .pill svg, .card-trace { transition: none; }
+  }
 
   /* Three ways to study */
   .how { padding-block: clamp(3.5rem, 9vw, 6rem); background: var(--surface); border-block: 1px solid var(--rule); }
@@ -322,7 +381,7 @@
   </div>
 </footer>
 
-<script src="assets/site.js?v=13" data-root=""></script>
+<script src="assets/site.js?v=14" data-root=""></script>
 <script>
 (function () {
   var SITE = window.SITE;
@@ -347,45 +406,59 @@
   var footGuides = document.getElementById("foot-guides");
   var footTools = document.getElementById("foot-tools");
 
-  function guideCard(g, it) {
+  var ICON_SINE = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12c2.5-8 5.5-8 8 0s5.5 8 8 0c.8-2.6 1.8-4 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 12h20" stroke="currentColor" stroke-width="1" stroke-opacity=".45" stroke-linecap="round"/></svg>';
+  /* faint circuit traces in each card's corner, in the card's colour */
+  var TRACE = '<svg class="card-trace" viewBox="0 0 256 128" fill="none" aria-hidden="true">' +
+    '<g stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M256 22H196l-18 18h-62"/><path d="M256 62h-34l-5-8-10 16-10-16-10 16-10-16-5 8h-30l-16 16h-28"/>' +
+    '<path d="M256 102h-58l-14-14h-30"/><path d="M226 22v-22"/><rect x="214" y="80" width="26" height="16" rx="2"/></g>' +
+    '<g fill="currentColor"><circle cx="116" cy="40" r="3.5"/><circle cx="98" cy="78" r="3.5"/><circle cx="154" cy="88" r="3.5"/></g></svg>';
+
+  function pill(href, label, solid) {
+    var a = document.createElement("a");
+    a.className = "pill " + (solid ? "solid" : "line");
+    a.href = href;
+    a.innerHTML = "<span></span>" + ICON_ARROW;
+    a.querySelector("span").textContent = label;
+    return a;
+  }
+  function makeCard(tone, icon, kicker, title) {
     var c = document.createElement("article");
-    c.className = "card reveal";
-    c.innerHTML =
-      '<span class="card-icon">' + ICON_TOPIC + "</span>" +
-      '<span class="card-kicker"></span>' +
-      '<span class="card-title"></span>' +
-      '<span class="card-meta"></span>' +
-      '<span class="card-actions">' +
-        '<a class="card-go" data-k="study"><span>Study guide</span>' + ICON_ARROW + "</a>" +
-      "</span>";
-    c.querySelector(".card-kicker").textContent = g.group;
-    c.querySelector(".card-title").textContent = it.title;
-    c.querySelector(".card-meta").textContent = it.meta;
-    c.querySelector('[data-k="study"]').href = SITE.root + it.href;
-    var acts = c.querySelector(".card-actions");
-    SITE.quizzesOf(it).forEach(function (qz) {
-      var a = document.createElement("a");
-      a.className = "card-go";
-      a.href = SITE.root + qz.href;
-      a.innerHTML = "<span></span>" + ICON_ARROW;
-      a.querySelector("span").textContent = qz.label;
-      acts.appendChild(a);
+    c.className = "card reveal tone-" + tone;
+    c.setAttribute("data-fade-pop", "");
+    c.setAttribute("data-fade-dist", "70");
+    c.innerHTML = TRACE + '<span class="card-icon">' + icon + "</span>" +
+      '<div class="card-body"><span class="card-kicker"></span><h3 class="card-title"></h3></div>' +
+      '<div class="card-actions"></div>';
+    c.querySelector(".card-kicker").textContent = kicker;
+    c.querySelector(".card-title").textContent = title;
+    return c;
+  }
+  function guideCard(g, it) {
+    var ac = /\bAC\b/.test(g.group);
+    var c = makeCard(ac ? "ac" : "dc", ac ? ICON_SINE : ICON_TOPIC, g.group, it.title);
+    var tags = document.createElement("div");
+    tags.className = "card-tags";
+    it.meta.split(" · ").forEach(function (t) {
+      var s = document.createElement("span");
+      s.className = "tag";
+      s.textContent = t;
+      tags.appendChild(s);
     });
+    c.querySelector(".card-body").appendChild(tags);
+    var acts = c.querySelector(".card-actions");
+    acts.appendChild(pill(SITE.root + it.href, "Study guide", true));
+    SITE.quizzesOf(it).forEach(function (qz) { acts.appendChild(pill(SITE.root + qz.href, qz.label, false)); });
     return c;
   }
   function linkCard(l) {
-    var a = document.createElement("a");
-    a.className = "card reveal";
-    a.href = SITE.root + l.href;
-    a.innerHTML =
-      '<span class="card-icon">' + (SITE.ICONS[l.icon] || "") + "</span>" +
-      '<span class="card-kicker">Personal</span>' +
-      '<span class="card-title"></span>' +
-      '<span class="card-meta"></span>' +
-      '<span class="card-go"><span>Open</span>' + ICON_ARROW + "</span>";
-    a.querySelector(".card-title").textContent = l.title;
-    a.querySelector(".card-meta").textContent = l.meta;
-    return a;
+    var c = makeCard("me", SITE.ICONS[l.icon] || "", "Personal", l.title);
+    var d = document.createElement("p");
+    d.className = "card-desc";
+    d.textContent = l.meta;
+    c.querySelector(".card-body").appendChild(d);
+    c.querySelector(".card-actions").appendChild(pill(SITE.root + l.href, "Open " + l.title.replace(/^My /, "my ").toLowerCase(), true));
+    return c;
   }
 
   SITE.NAV.forEach(function (g) {
@@ -410,8 +483,7 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
 
-  /* Stagger boxes that sit side by side, then hand them to the shared scroll fade */
-  Array.prototype.forEach.call(cards.children, function (c, i) { c.setAttribute("data-fade-lag", String((i % 3) * 40)); });
+  /* Stagger the three features, then hand everything to the shared scroll fade */
   Array.prototype.forEach.call(document.querySelectorAll(".feature"), function (f, i) { f.setAttribute("data-fade-lag", String(i * 40)); });
   SITE.reveal();
 

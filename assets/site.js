@@ -172,7 +172,8 @@
   /* Anything with class "reveal" fades and rises in as you scroll it up into view,
      and sinks and fades away as you scroll back up, in step with the scrolling.
      data-fade-zone: how much of the screen height the fade takes (default 0.35).
-     data-fade-lag: extra pixels before it starts, to stagger boxes side by side. */
+     data-fade-lag: extra pixels before it starts, to stagger boxes side by side.
+     data-fade-dist: how far it rises, in px (default 44). data-fade-pop: also grows in with a small overshoot. */
   var fading = [];
   var ticking = false;
   function update() {
@@ -191,10 +192,16 @@
       var p = (vh - top - lag) / zone;
       p = p < 0 ? 0 : p > 1 ? 1 : p;
       var e = p * p * (3 - 2 * p);
-      var ty = (1 - e) * 44;
+      var ty = (1 - e) * (parseFloat(el.getAttribute("data-fade-dist")) || 44);
       el._ty = ty;
       el.style.opacity = e.toFixed(3);
       el.style.translate = "0 " + ty.toFixed(1) + "px";
+      if (el.hasAttribute("data-fade-pop")) {
+        /* grows a little past full size, then settles: a pop that follows the scroll */
+        var c1 = 1.70158, q = p - 1;
+        var back = 1 + (c1 + 1) * q * q * q + c1 * q * q;
+        el.style.scale = (0.86 + 0.14 * back).toFixed(4);
+      }
     }
   }
   function schedule() {
