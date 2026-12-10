@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Instrument+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=12">
+<link rel="stylesheet" href="assets/site.css?v=13">
 <script>(function(d){try{if("IntersectionObserver" in window&&!matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("js-reveal");setTimeout(function(){if(!window.SITE)d.classList.remove("js-reveal")},3000)}}catch(e){}})(document.documentElement);</script>
 <style>
   /* Home: white header with the name and links, a dark hero with a drawn circuit-board pattern,
@@ -322,7 +322,7 @@
   </div>
 </footer>
 
-<script src="assets/site.js?v=12" data-root=""></script>
+<script src="assets/site.js?v=13" data-root=""></script>
 <script>
 (function () {
   var SITE = window.SITE;
@@ -357,13 +357,20 @@
       '<span class="card-meta"></span>' +
       '<span class="card-actions">' +
         '<a class="card-go" data-k="study"><span>Study guide</span>' + ICON_ARROW + "</a>" +
-        (it.quiz ? '<a class="card-go" data-k="quiz"><span>Random quiz</span>' + ICON_ARROW + "</a>" : "") +
       "</span>";
     c.querySelector(".card-kicker").textContent = g.group;
     c.querySelector(".card-title").textContent = it.title;
     c.querySelector(".card-meta").textContent = it.meta;
     c.querySelector('[data-k="study"]').href = SITE.root + it.href;
-    if (it.quiz) c.querySelector('[data-k="quiz"]').href = SITE.root + it.quiz.href;
+    var acts = c.querySelector(".card-actions");
+    SITE.quizzesOf(it).forEach(function (qz) {
+      var a = document.createElement("a");
+      a.className = "card-go";
+      a.href = SITE.root + qz.href;
+      a.innerHTML = "<span></span>" + ICON_ARROW;
+      a.querySelector("span").textContent = qz.label;
+      acts.appendChild(a);
+    });
     return c;
   }
   function linkCard(l) {
@@ -386,7 +393,9 @@
       nav.appendChild(link(SITE.root + it.href, it.title));
       cards.appendChild(guideCard(g, it));
       footGuides.appendChild(item(SITE.root + it.href, it.title));
-      if (it.quiz) footTools.appendChild(item(SITE.root + it.quiz.href, it.title + " quiz"));
+      SITE.quizzesOf(it).forEach(function (qz) {
+        footTools.appendChild(item(SITE.root + qz.href, qz.label === "Random quiz" ? it.title + " quiz" : qz.label));
+      });
     });
   });
   SITE.LINKS.forEach(function (l) {

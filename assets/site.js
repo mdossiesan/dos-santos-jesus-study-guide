@@ -29,7 +29,10 @@
           title: "AC Unit Revision",
           meta: "20 topics · 49 worked circuits",
           href: "ac-circuit/ac-unit/",
-          quiz: { id: "ac-quiz", href: "ac-circuit/ac-unit/quiz/" }
+          quizzes: [
+            { id: "ac-quiz", label: "AC Unit quiz", href: "ac-circuit/ac-unit/quiz/" },
+            { id: "ac-res-quiz", label: "Resonant circuits quiz", href: "ac-circuit/ac-unit/resonant/" }
+          ]
         }
       ]
     }
@@ -41,7 +44,11 @@
   var script = document.currentScript;
   var root = (script && script.getAttribute("data-root")) || "";
   var current = document.body.getAttribute("data-page") || "";
-  window.SITE = { NAV: NAV, LINKS: LINKS, root: root };
+  /* a guide's quizzes: "quiz" (one, shown as "Random quiz") or "quizzes" (several, each with a label) */
+  function quizzesOf(it) {
+    return it.quizzes || (it.quiz ? [{ id: it.quiz.id, href: it.quiz.href, label: "Random quiz" }] : []);
+  }
+  window.SITE = { NAV: NAV, LINKS: LINKS, root: root, quizzesOf: quizzesOf };
 
   var ICONS = {
     close: '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
@@ -87,9 +94,9 @@
           '<span class="t">' + esc(it.title) + "</span>" +
           '<span class="m">' + esc(it.meta) + "</span>" +
         "</a>";
-      if (it.quiz) {
-        html += '<a class="nav-sub" href="' + root + it.quiz.href + '"' + cur(it.quiz.id) + ">" + ICONS.shuffle + "Random quiz</a>";
-      }
+      quizzesOf(it).forEach(function (qz) {
+        html += '<a class="nav-sub" href="' + root + qz.href + '"' + cur(qz.id) + ">" + ICONS.shuffle + esc(qz.label) + "</a>";
+      });
       html += "</li>";
     });
     html += "</ul></div>";
