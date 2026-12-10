@@ -139,3 +139,25 @@ footer.wrap {
   .chev, .btn svg { transition: none; }
 }
 
+
+/* Section headings when one page holds several question sets */
+.set-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  padding: 2.5rem 0 0.875rem;
+  border-bottom: 2px solid var(--fg);
+  scroll-margin-top: 8rem;
+}
+.set-head:first-child { padding-top: 0.5rem; }
+.set-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.75rem, 5vw, 2.25rem);
+  line-height: 1.05;
+}
+.set-meta { margin: 0.25rem 0 0; font-size: 0.875rem; color: var(--muted); }
+.key-set td { font-weight: 600; color: var(--accent); background: var(--accent-soft); }

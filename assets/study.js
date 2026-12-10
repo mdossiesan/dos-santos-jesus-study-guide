@@ -1,7 +1,11 @@
 /* Study guide page: every question as a dropdown you can answer, with score, Show all answers, Reset and Open all.
    Needs the page's questions.js and assets/quiz-kit.js loaded first. */
 (function () {
-  const QUESTIONS = window.QUIZ_QUESTIONS;
+  /* One set (window.QUIZ_QUESTIONS), or several on one page (window.STUDY_SETS: [{ id, title, quiz, quizLabel, questions }]).
+     With several sets each question gets a page-wide id (set id + number) but keeps its own number on screen. */
+  const SETS = window.STUDY_SETS || [{ id: "", title: "", questions: window.QUIZ_QUESTIONS }];
+  const QUESTIONS = [];
+  SETS.forEach(set => set.questions.forEach(q => QUESTIONS.push(Object.assign({}, q, { n: set.id ? set.id + q.n : q.n, label: q.n, set }))));
   const { KIND, el, button, chevron, answerBox, tableOf, BUILDERS, answerFor } = window.QuizKit;
   const state = new Map();
   const resets = [];
@@ -13,7 +17,7 @@
     d.setAttribute("data-fade-zone", "0.16");
 
     const s = el("summary");
-    s.appendChild(el("span", "num", String(q.n)));
+    s.appendChild(el("span", "num", String(q.label)));
     const qt = el("span", "qt");
     qt.appendChild(el("span", "title", q.title));
     const meta = el("span", "meta");
@@ -110,6 +114,20 @@
     return d;
   }
 
+  function renderSetHead(set) {
+    const h = el("div", "set-head reveal");
+    h.id = set.id;
+    const text = el("div", "set-text");
+    text.append(el("h2", null, set.title), el("p", "set-meta", `${set.questions.length} questions`));
+    h.appendChild(text);
+    if (set.quiz) {
+      const a = el("a", "btn small", set.quizLabel || "Random quiz");
+      a.href = set.quiz;
+      h.appendChild(a);
+    }
+    return h;
+  }
+
   function renderKey() {
     const d = el("details", "q key reveal");
     d.setAttribute("data-fade-zone", "0.16");
@@ -124,11 +142,19 @@
     s.append(qt, chevron());
     d.appendChild(s);
     const body = el("div", "body");
-    const rows = QUESTIONS.map(q => {
+    const rows = [];
+    QUESTIONS.forEach((q, i) => {
+      if (SETS.length > 1 && (i === 0 || QUESTIONS[i - 1].set !== q.set)) {
+        const head = el("tr", "key-set");
+        const td = el("td", null, q.set.title);
+        td.colSpan = 2;
+        head.appendChild(td);
+        rows.push(head);
+      }
       const tr = el("tr");
-      tr.appendChild(el("td", null, String(q.n)));
+      tr.appendChild(el("td", null, String(q.label)));
       tr.appendChild(el("td", null, q.key));
-      return tr;
+      rows.push(tr);
     });
     body.appendChild(tableOf(["Q", "Answer"], rows));
     d.appendChild(body);
@@ -146,7 +172,10 @@
   }
 
   const list = document.getElementById("qs");
-  QUESTIONS.forEach(q => list.appendChild(renderQuestion(q)));
+  QUESTIONS.forEach((q, i) => {
+    if (SETS.length > 1 && (i === 0 || QUESTIONS[i - 1].set !== q.set)) list.appendChild(renderSetHead(q.set));
+    list.appendChild(renderQuestion(q));
+  });
   list.appendChild(renderKey());
 
   const questionDetails = Array.from(list.querySelectorAll("details.q:not(.key)"));

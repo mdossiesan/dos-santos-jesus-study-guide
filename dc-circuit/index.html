@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DC Study Guide</title>
+<meta name="description" content="DC Study Guide: measuring instruments and electrical fundamentals revision questions with answers. Dos Santos Jesus Study Guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../assets/site.css?v=15">
+<link rel="stylesheet" href="../assets/quiz.css?v=4">
+<script>(function(d){try{if("IntersectionObserver" in window&&!matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("js-reveal");setTimeout(function(){if(!window.SITE)d.classList.remove("js-reveal")},3000)}}catch(e){}})(document.documentElement);</script>
+<link rel="stylesheet" href="../assets/study.css?v=2">
+</head>
+<body data-page="dc-study">
+
+<div class="bar">
+  <div class="wrap">
+    <div class="bar-left">
+      <button class="menu-btn" type="button" data-menu-open aria-controls="site-menu" aria-expanded="false" aria-label="Open menu">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 5.5h14M3 10h14M3 14.5h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <p class="score" id="score" aria-live="polite"><strong>0 right</strong> · 0 of 80 done</p>
+    </div>
+    <div class="bar-actions">
+      <button class="btn ghost" id="show-all" type="button">Show all answers</button>
+      <button class="btn ghost" id="reset-all" type="button">Reset</button>
+      <button class="btn" id="toggle-all" type="button" aria-pressed="false">
+        <span id="toggle-label">Open all</span>
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<header class="wrap page-head">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span aria-hidden="true">/</span><span>DC Circuit</span></nav>
+  <h1>DC Study Guide</h1>
+  <p class="lede">Both DC assessments in one place: measuring instruments (22 questions) and electrical fundamentals (58 questions), each in the same order as the assessment. Open a question, answer it, then check. The answer appears at the bottom of each question.</p>
+  <div class="start-row">
+    <a class="btn" href="measuring-instruments/quiz/">Measuring instruments quiz <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <a class="btn" href="electrical-fundamentals/quiz/">Electrical fundamentals quiz <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <span class="start-note">Each quiz asks its questions one at a time, in random order</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="qs" id="qs"></div>
+  <noscript><p>Turn on JavaScript to use the quiz.</p></noscript>
+</main>
+
+<footer class="wrap">Dos Santos Jesus · DC Study Guide</footer>
+
+<script src="measuring-instruments/questions.js?v=3"></script>
+<script>window.STUDY_SETS = [{ id: "mi", title: "Measuring instruments", quiz: "measuring-instruments/quiz/", quizLabel: "Measuring instruments quiz", questions: window.QUIZ_QUESTIONS }];</script>
+<script src="electrical-fundamentals/questions.js?v=3"></script>
+<script>window.STUDY_SETS.push({ id: "ef", title: "Electrical fundamentals", quiz: "electrical-fundamentals/quiz/", quizLabel: "Electrical fundamentals quiz", questions: window.QUIZ_QUESTIONS });</script>
+<script src="../assets/quiz-kit.js?v=2"></script>
+<script src="../assets/study.js?v=3"></script>
+<script src="../assets/frac.js?v=1"></script>
+<script src="../assets/site.js?v=15" data-root="../"></script>
+</body>
+</html>

@@ -6,18 +6,14 @@
       group: "DC Circuit",
       items: [
         {
-          id: "measuring-instruments",
+          id: "dc-study",
           title: "DC Study Guide",
-          meta: "22 questions",
-          href: "dc-circuit/measuring-instruments/",
-          quiz: { id: "dc-quiz", href: "dc-circuit/measuring-instruments/quiz/" }
-        },
-        {
-          id: "electrical-fundamentals",
-          title: "Electrical Fundamentals",
-          meta: "58 questions",
-          href: "dc-circuit/electrical-fundamentals/",
-          quiz: { id: "ef-quiz", href: "dc-circuit/electrical-fundamentals/quiz/" }
+          meta: "2 topics · 80 questions",
+          href: "dc-circuit/",
+          quizzes: [
+            { id: "dc-quiz", label: "Measuring instruments quiz", href: "dc-circuit/measuring-instruments/quiz/" },
+            { id: "ef-quiz", label: "Electrical fundamentals quiz", href: "dc-circuit/electrical-fundamentals/quiz/" }
+          ]
         }
       ]
     },
