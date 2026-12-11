@@ -1,0 +1,50 @@
+/* Circuit builder (DC and AC study guides): supply, parts list, live drawing, results and working.
+   Uses the site and guide tokens, and the .xouts / .tbl / .work / .steps styles from topics.css. */
+.cb-card{padding:clamp(16px,3vw,28px);border-radius:var(--g-radius,24px);border:1px solid var(--g-edge);background:linear-gradient(180deg,var(--surface),var(--g-card-2));box-shadow:var(--g-shadow);scroll-margin-top:calc(var(--g-bar-h,104px) + 14px)}
+.cb{display:grid;gap:18px}
+.cb h4{font-size:21px;margin:0 0 8px}
+.cb-top{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end}
+.cb-supply{display:flex;flex-wrap:wrap;gap:10px 14px}
+.cb-field{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--muted)}
+.cb-field input{width:9.5em}
+.cb input,.cb select{font:16px var(--font-body);min-height:42px;padding:6px 10px;border:1px solid var(--g-edge);border-radius:12px;background:var(--surface);color:var(--fg);width:100%;min-width:0}
+.cb input.bad{border-color:var(--i);box-shadow:0 0 0 2px color-mix(in srgb,var(--i) 22%,transparent)}
+.cb-seg{display:inline-flex;padding:4px;border-radius:999px;background:var(--accent-soft);gap:4px}
+.cb-seg button{appearance:none;border:0;background:transparent;color:var(--fg);font:600 14px var(--font-body);min-height:38px;padding:0 16px;border-radius:999px;cursor:pointer;transition:background-color .25s ease,color .25s ease}
+.cb-seg button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+.cb-presets{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex-basis:100%}
+.cb-presets>span{font-size:14px;color:var(--muted);margin-right:2px}
+.cb-chip{appearance:none;border:1px solid var(--g-edge);background:var(--surface);color:var(--fg);font:500 14px var(--font-body);min-height:36px;padding:0 14px;border-radius:999px;cursor:pointer}
+.cb-chip:hover{background:var(--accent-soft)}
+.cb-draw{overflow-x:auto;border-radius:16px;border:1px solid var(--g-edge);background:#fff;padding:6px}
+.cb-draw svg{display:block;height:auto;max-width:100%;margin:0 auto}
+.cb-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:26px}
+@media(min-width:960px){.cb-cols{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+.cb-hint{font-size:14.5px;color:var(--muted);margin:0 0 12px;max-width:52ch}
+.cb-main{display:grid;gap:8px}
+.cb-list{display:grid;gap:8px}
+.cb-part{display:grid;grid-template-columns:2.4em minmax(3.5em,1fr) 5.2em 40px;gap:8px;align-items:center}
+.cb-name{font:600 15px var(--font-body);font-variant-numeric:lining-nums}
+.cb-t-R .cb-name{color:var(--v)}
+.cb-t-L .cb-name{color:var(--cu)}
+.cb-t-C .cb-name{color:var(--i)}
+.cb-del{appearance:none;width:40px;height:40px;border-radius:12px;border:1px solid var(--g-edge);background:var(--surface);color:var(--muted);font-size:20px;line-height:1;cursor:pointer}
+.cb-del:hover{color:var(--i);border-color:color-mix(in srgb,var(--i) 40%,var(--g-edge))}
+.cb-par{border:1px dashed color-mix(in srgb,var(--accent) 35%,var(--g-edge));border-radius:16px;padding:10px;display:grid;gap:10px;background:color-mix(in srgb,var(--accent-soft) 45%,transparent)}
+.cb-par-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:600;font-size:14px}
+.cb-branch{border-left:3px solid color-mix(in srgb,var(--accent) 30%,transparent);padding-left:9px;display:grid;gap:6px}
+.cb-blab{font-size:13px;font-weight:600;color:var(--muted)}
+.cb-adds{display:flex;flex-wrap:wrap;gap:6px}
+.cb-add{appearance:none;border:1px dashed color-mix(in srgb,var(--accent) 40%,var(--g-edge));background:transparent;color:var(--accent);font:600 13.5px var(--font-body);min-height:34px;padding:0 12px;border-radius:999px;cursor:pointer}
+.cb-add:hover{background:var(--accent-soft)}
+.cb-add:disabled{opacity:.45;cursor:default}
+.cb-link{appearance:none;border:0;background:none;color:var(--muted);font:500 13px var(--font-body);text-decoration:underline;cursor:pointer;min-height:32px;padding:0 2px}
+.cb-link:hover{color:var(--i)}
+.cb-msg{margin:0 0 10px;color:var(--i);font-weight:500}
+.cb-msg:empty{display:none}
+.cb-tot{margin-bottom:14px}
+.cb-tbl tfoot td{font-weight:600;border-bottom:0}
+.cb-work{margin-top:12px}
+.cb-work[hidden]{display:none}
+.cb button:focus-visible,.cb input:focus-visible,.cb select:focus-visible{outline:3px solid var(--trace);outline-offset:2px}
+@media(max-width:560px){.cb-part{grid-template-columns:2.3em minmax(3em,1fr) 4.9em 38px;gap:6px}.cb-del{width:38px;height:38px}.cb-field input{width:8em}}
