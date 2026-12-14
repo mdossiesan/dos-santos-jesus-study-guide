@@ -232,7 +232,8 @@
       return true;
     });
   }
-  /* Wires joined to a part's ends follow it when it moves; a wire pulled out of line bends into an L */
+  /* Wires joined to a part's ends follow it when it moves or turns. Each one is re-routed with the fewest bends,
+     keeping clear of the part itself (so it can't short it out) and of wires it wasn't joined to before. */
   function plan(p) {
     var e = ends(p), att = [];
     S.wires.forEach(function (w, i) {
@@ -241,23 +242,141 @@
         if (same(w.b, e[t])) att.push([i, "b", t]);
       }
     });
-    return { w: S.wires.map(function (w) { return { id: w.id, a: w.a.slice(), b: w.b.slice() }; }), att: att };
+    var net = connect(), tb = {}, dead = {};
+    S.parts.forEach(function (o) { ends(o).forEach(function (q) { tb[key(q)] = 1; }); });
+    Object.keys(net.cnt).forEach(function (k) { if (net.cnt[k] === 1 && !tb[k]) dead[k] = 1; });
+    return { w: S.wires.map(function (w) { return { id: w.id, a: w.a.slice(), b: w.b.slice() }; }), att: att, e: e, net: net, dead: dead };
+  }
+  /* After a part moves or turns: wires lying on top of each other become one, tails the move left leading nowhere are trimmed
+     (wire ends that were loose before are kept), and the wiring is redrawn as straight pieces that end at part ends, corners and joins. */
+  function canon(pl) {
+    var adj = {}, P = {}, term = {}, keep = (pl && pl.dead) || {}, old = {};
+    function link(a, b) {
+      var ka = key(a), kb = key(b);
+      P[ka] = a; P[kb] = b;
+      (adj[ka] = adj[ka] || {})[kb] = 1;
+      (adj[kb] = adj[kb] || {})[ka] = 1;
+    }
+    function nb(k) { return Object.keys(adj[k] || {}); }
+    S.wires.forEach(function (w) {
+      old[[key(w.a), key(w.b)].sort().join("|")] = w.id;
+      var a = along(w);
+      for (var i = 1; i < a.length; i++) link(a[i - 1], a[i]);
+    });
+    S.parts.forEach(function (o) { ends(o).forEach(function (q) { term[key(q)] = 1; }); });
+    var todo = Object.keys(adj).filter(function (k) { return nb(k).length === 1 && !term[k] && !keep[k]; });
+    while (todo.length) {
+      var k = todo.pop(), n = nb(k);
+      if (n.length !== 1) continue;
+      delete adj[k][n[0]]; delete adj[n[0]][k];
+      if (nb(n[0]).length === 1 && !term[n[0]] && !keep[n[0]]) todo.push(n[0]);
+    }
+    function through(k) {
+      var n = nb(k);
+      if (term[k] || n.length !== 2) return false;
+      var a = P[n[0]], b = P[n[1]], c = P[k];
+      return (a[0] === c[0] && b[0] === c[0]) || (a[1] === c[1] && b[1] === c[1]);
+    }
+    var used = {}, out = [];
+    Object.keys(adj).forEach(function (k) {
+      if (through(k)) return;
+      nb(k).forEach(function (n0) {
+        var e0 = [k, n0].sort().join("|");
+        if (used[e0]) return;
+        var prev = k, cur = n0;
+        used[e0] = 1;
+        while (through(cur)) {
+          var nx = nb(cur).filter(function (x) { return x !== prev; })[0];
+          used[[cur, nx].sort().join("|")] = 1;
+          prev = cur; cur = nx;
+        }
+        var w = { id: 0, a: P[k].slice(), b: P[cur].slice() };
+        var ok = [key(w.a), key(w.b)].sort().join("|");
+        if (old[ok]) { w.id = old[ok]; delete old[ok]; }
+        out.push(w);
+      });
+    });
+    S.wires = out;
+    tidy();
   }
   function follow(pl, p) {
-    var e = ends(p), mv = {};
+    var e = ends(p), mv = {}, net = pl.net, occ = {}, body = {}, own = {};
+    function root(q) { return net.find(key(q)); }
     var ws = pl.w.map(function (w) { return { id: w.id, a: w.a.slice(), b: w.b.slice() }; });
-    pl.att.forEach(function (t) { ws[t[0]][t[1]] = e[t[2]].slice(); (mv[t[0]] = mv[t[0]] || {})[t[1]] = 1; });
-    var out = [];
+    pl.att.forEach(function (t) { ws[t[0]][t[1]] = e[t[2]].slice(); var m = mv[t[0]] = mv[t[0]] || {}; m[t[1]] = 1; m.end = t[2]; });
+    /* what else is on the board: wires that stay put, and the other parts */
+    pl.w.forEach(function (w, i) { if (!mv[i]) along(w).forEach(function (q) { occ[key(q)] = root(q); }); });
+    S.parts.forEach(function (o) {
+      if (o === p) return;
+      var d = DIRS[o.d];
+      ends(o).forEach(function (q) { occ[key(q)] = root(q); });
+      for (var i = 1; i < LEN; i++) body[(o.x + d[0] * i) + "," + (o.y + d[1] * i)] = 1;
+    });
+    /* the part in its new place: 0 and 1 are its ends, -1 its body */
+    var dd = DIRS[p.d];
+    for (var j = 0; j <= LEN; j++) own[(p.x + dd[0] * j) + "," + (p.y + dd[1] * j)] = j === 0 ? 0 : j === LEN ? 1 : -1;
+    /* a wire that passes a junction on its way to the part only moves from the nearest junction on: the junction stays put */
+    var out = [], todo = [];
     ws.forEach(function (w, i) {
       var m = mv[i];
-      if (m && w.a[0] !== w.b[0] && w.a[1] !== w.b[1]) {
-        var o = pl.w[i], horiz = o.a[1] === o.b[1], fa = !m.a;
-        var F = fa ? w.a : w.b, M = fa ? w.b : w.a;
-        var c = horiz ? [M[0], F[1]] : [F[0], M[1]];
-        out.push({ id: w.id, a: F, b: c }, { id: 0, a: c, b: M });
-      } else out.push(w);
+      if (!m || (m.a && m.b)) { out.push(w); return; }
+      var o = pl.w[i], oldM = m.a ? o.a : o.b, oldF = m.a ? o.b : o.a, line = along({ a: oldM, b: oldF }), F = oldF;
+      for (var t = 1; t < line.length - 1; t++) if ((net.cnt[key(line[t])] || 0) > 2) { F = line[t]; break; }
+      if (!same(F, oldF)) {
+        var keep = { id: w.id, a: oldF.slice(), b: F.slice() };
+        out.push(keep);
+        along(keep).forEach(function (q) { occ[key(q)] = root(q); });
+      }
+      todo.push({ id: same(F, oldF) ? w.id : 0, F: F, M: (m.a ? w.a : w.b), end: m.end, horiz: o.a[1] === o.b[1] });
+    });
+    todo.forEach(function (t) {
+      var mine = root(pl.e[t.end]), path = route(t.F, t.M, mine, t.end, t.horiz, occ, body, own);
+      for (var k = 1; k < path.length; k++) {
+        var seg = { id: k === 1 ? t.id : 0, a: path[k - 1].slice(), b: path[k].slice() };
+        out.push(seg);
+        along(seg).forEach(function (q) { var kk = key(q); if (!(kk in occ)) occ[kk] = mine; });
+      }
     });
     return out;
+  }
+  /* the best path from F (fixed) to M (the part's end) made of straight pieces: tried as a straight line,
+     and as every route that turns along one cross-line near the two points */
+  function route(F, M, mine, end, wasHoriz, occ, body, own) {
+    var best = null, bestS = Infinity;
+    function score(pts) {
+      var seen = {}, bad = 0, len = 0, segs = 0;
+      for (var i = 1; i < pts.length; i++) {
+        var a = pts[i - 1], b = pts[i];
+        if (same(a, b)) continue;
+        segs++;
+        len += Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]);
+        along({ a: a, b: b }).forEach(function (q) {
+          var k = key(q);
+          if (seen[k] || same(q, F) || same(q, M)) return;
+          seen[k] = 1;
+          if (!inB(q)) bad += 1e6;
+          else if (k in own) bad += own[k] === -1 ? 400 : own[k] === end ? 0 : 1000;
+          else if (k in occ) bad += occ[k] === mine ? 0.5 : 100;
+          else if (body[k]) bad += 20;
+        });
+      }
+      return bad + Math.max(0, segs - 1) * 2 + len * 0.1;
+    }
+    function tryP(pts, extra) {
+      var c = [pts[0]];
+      for (var i = 1; i < pts.length; i++) if (!same(pts[i], c[c.length - 1])) c.push(pts[i]);
+      /* drop corners that don't turn */
+      for (var j = c.length - 2; j > 0; j--) if ((c[j - 1][0] === c[j][0] && c[j][0] === c[j + 1][0]) || (c[j - 1][1] === c[j][1] && c[j][1] === c[j + 1][1])) c.splice(j, 1);
+      var sc = score(c) + (extra || 0);
+      if (sc < bestS) { bestS = sc; best = c; }
+    }
+    if (F[0] === M[0] || F[1] === M[1]) tryP([F, M]);
+    /* the plain L that keeps the wire's old direction first is the one to pick when there's a tie */
+    tryP(wasHoriz ? [F, [M[0], F[1]], M] : [F, [F[0], M[1]], M]);
+    var x0 = Math.min(F[0], M[0]) - 3, x1 = Math.max(F[0], M[0]) + 3, y0 = Math.min(F[1], M[1]) - 3, y1 = Math.max(F[1], M[1]) + 3;
+    for (var yy = y0; yy <= y1; yy++) tryP([F, [F[0], yy], [M[0], yy], M], 0.01);
+    for (var xx = x0; xx <= x1; xx++) tryP([F, [xx, F[1]], [xx, M[1]], M], 0.01);
+    return best;
   }
 
   /* ---------- connections ---------- */
@@ -637,6 +756,9 @@
     rot: '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15.5 9.5A5.5 5.5 0 1 1 13.8 5.6M14 2.5v3.6h-3.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     dup: '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="7" y="7" width="9" height="9" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M13 4.5V4a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h.5" stroke="currentColor" stroke-width="1.6"/></svg>',
     del: '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 6h12M8 6V4h4v2M6 6l.8 10h6.4L14 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    horiz: '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M2.5 10h15M5.5 7l-3 3 3 3M14.5 7l3 3-3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    vert: '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5v15M7 5.5l3-3 3 3M7 14.5l3 3 3-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    flip: '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.5 7h12M12.5 4l3 3-3 3M16.5 13h-12M7.5 10l-3 3 3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     fit: '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><rect x="7" y="7.5" width="6" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/></svg>',
     full: '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M12 3h5v5M8 17H3v-5M17 3l-5.5 5.5M3 17l5.5-5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     unfull: '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16.5 8.5h-5v-5M3.5 11.5h5v5M11.5 8.5L17 3M8.5 11.5L3 17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'
@@ -672,6 +794,13 @@
         '<pattern id="lab-dots2" width="' + 5 * G + '" height="' + 5 * G + '" patternUnits="userSpaceOnUse" x="-' + G * 2.5 + '" y="-' + G * 2.5 + '"><circle cx="' + G * 2.5 + '" cy="' + G * 2.5 + '" r="4" class="lb-dot"/></pattern>' +
         '<radialGradient id="lab-glow"><stop offset="0" stop-color="#ffd54a" stop-opacity=".95"/><stop offset=".55" stop-color="#ffcf40" stop-opacity=".45"/><stop offset="1" stop-color="#ffcf40" stop-opacity="0"/></radialGradient></defs>' +
         '<rect class="lb-paper" width="' + BW + '" height="' + BH + '"/><rect class="lb-bg" width="' + BW + '" height="' + BH + '"/><g class="lb-wires"></g><g class="lb-parts"></g><g class="lb-marks"></g><g class="lb-over"></g></svg>' +
+        '<div class="lab-ptools" id="lab-ptools" role="toolbar" aria-label="Selected part" hidden>' +
+          '<button type="button" class="pt-part" data-pt="h" aria-label="Turn it left to right" title="Left to right (H)">' + ICON.horiz + "</button>" +
+          '<button type="button" class="pt-part" data-pt="v" aria-label="Turn it up and down" title="Up and down (V)">' + ICON.vert + "</button>" +
+          '<button type="button" class="pt-part" data-pt="flip" aria-label="Flip it round" title="Flip it round">' + ICON.flip + "</button>" +
+          '<span class="pt-sep pt-part" aria-hidden="true"></span>' +
+          '<button type="button" class="pt-del" data-pt="del" aria-label="Delete" title="Delete">' + ICON.del + "</button>" +
+        "</div>" +
         '<div class="lab-hud" id="lab-hud" aria-hidden="true"></div><div class="lab-hint" id="lab-hint" aria-hidden="true"></div>' +
         '<div class="lab-cam" role="group" aria-label="Zoom and view">' +
           '<button type="button" class="lab-cb lab-pm" data-zoom="-1" aria-label="Zoom out" title="Zoom out (−)">−</button>' +
@@ -699,7 +828,7 @@
 
   function $(id) { return document.getElementById(id); }
   var svg = $("lab-svg"), board = $("lab-board"), elW = svg.querySelector(".lb-wires"), elP = svg.querySelector(".lb-parts"), elM = svg.querySelector(".lb-marks"), elO = svg.querySelector(".lb-over");
-  var el = { f: $("lab-f"), insp: $("lab-insp"), msg: $("lab-msg"), warn: $("lab-warn"), cards: $("lab-cards"), more: $("lab-more"), tbl: $("lab-tbl"), ntbl: $("lab-ntbl"), nnote: $("lab-nnote"), nd: $("lab-nd"), swd: $("lab-swd"), sw: $("lab-sw"), steps: $("lab-steps"), tip: $("lab-tip"), ex: $("lab-ex"), zv: $("lab-zv"), zr: $("lab-zr"), hud: $("lab-hud"), hint: $("lab-hint"), grip: $("lab-grip"), status: $("lab-status") };
+  var el = { f: $("lab-f"), insp: $("lab-insp"), msg: $("lab-msg"), warn: $("lab-warn"), cards: $("lab-cards"), more: $("lab-more"), tbl: $("lab-tbl"), ntbl: $("lab-ntbl"), nnote: $("lab-nnote"), nd: $("lab-nd"), swd: $("lab-swd"), sw: $("lab-sw"), steps: $("lab-steps"), tip: $("lab-tip"), ex: $("lab-ex"), zv: $("lab-zv"), zr: $("lab-zr"), hud: $("lab-hud"), pt: $("lab-ptools"), hint: $("lab-hint"), grip: $("lab-grip"), status: $("lab-status") };
 
   /* ---------- drawing the board ---------- */
   function symbol(p) {
@@ -759,16 +888,32 @@
         top.forEach(function (l, i) { h += '<text class="' + l[1] + '" x="' + cx + '" y="' + (cy - 35 + (top.length === 1 ? 14 : 0) + i * 14) + '" text-anchor="middle">' + esc(l[0]) + "</text>"; });
         bot.forEach(function (l, i) { h += '<text class="' + l[1] + '" x="' + cx + '" y="' + (cy + 36 + i * 14) + '" text-anchor="middle">' + esc(l[0]) + "</text>"; });
       } else {
-        /* labels sit to the right of an upright part, or to its left when they'd run off the board */
+        /* labels sit beside an upright part, on whichever side has fewer wires in the way (the right if it's a tie) */
         var y0 = cy + 4.5 - (lines.length - 1) * 7, wid = Math.max.apply(null, lines.map(function (l) { return l[0].length * 7.4; }));
-        var left = cx + 23 + wid > BW - 4, lx = left ? cx - 23 : cx + 23;
+        var gy0 = Math.floor((y0 - 12) / G), gy1 = Math.ceil((y0 + (lines.length - 1) * 14 + 4) / G);
+        var inR = crowd(Math.ceil((cx + 18) / G), Math.floor((cx + 23 + wid) / G), gy0, gy1, p), inL = crowd(Math.ceil((cx - 23 - wid) / G), Math.floor((cx - 18) / G), gy0, gy1, p);
+        var left = cx + 23 + wid > BW - 4 || inL < inR, lx = left ? cx - 23 : cx + 23;
         lines.forEach(function (l, i) { h += '<text class="' + l[1] + '" x="' + lx + '" y="' + (y0 + i * 14) + '"' + (left ? ' text-anchor="end"' : "") + ">" + esc(l[0]) + "</text>"; });
       }
     }
     return h + "</g>";
   }
+  /* how many wire and part points fall in a box of grid squares (used to place labels) */
+  var busy = {};
+  function crowd(x0, x1, y0, y1, self) {
+    var n = 0, se = ends(self), skip = {};
+    skip[key(se[0])] = skip[key(se[1])] = 1;
+    for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) { var k = x + "," + y; if (busy[k] && !skip[k]) n++; }
+    return n;
+  }
+  function markBusy() {
+    busy = {};
+    S.wires.forEach(function (w) { along(w).forEach(function (q) { busy[key(q)] = 1; }); });
+    S.parts.forEach(function (o) { var d = DIRS[o.d]; for (var i = 0; i <= LEN; i++) busy[(o.x + d[0] * i) + "," + (o.y + d[1] * i)] = 1; });
+  }
   var ghost = null, drawing = null;
   function renderBoard() {
+    markBusy();
     var focusId = document.activeElement && document.activeElement.closest && document.activeElement.closest(".lp") ? document.activeElement.getAttribute("data-id") : null;
     elW.innerHTML = S.wires.map(function (w) {
       var c = 'x1="' + w.a[0] * G + '" y1="' + w.a[1] * G + '" x2="' + w.b[0] * G + '" y2="' + w.b[1] * G + '"';
@@ -802,7 +947,30 @@
     }
     if (drawing) h += '<circle class="prev-end" cx="' + drawing.s[0] * G + '" cy="' + drawing.s[1] * G + '" r="5"/>';
     elO.innerHTML = h;
+    placeTools();
   }
+  /* the toolbar sits just above the selected part (or below it when there's no room), and hides while you drag */
+  function placeTools() {
+    var tb = el.pt, p = partOf(sel), w = !p && sel ? find(sel) : null;
+    var node = p ? elP.querySelector('.lp[data-id="' + p.id + '"]') : w ? elW.querySelector(".lw.is-sel") : null;
+    if (!node || dragging || (act && act.kind !== "pan") || !VW) { tb.hidden = true; return; }
+    tb.classList.toggle("is-wire", !p);
+    if (p) {
+      tb.querySelector('[data-pt="h"]').setAttribute("aria-pressed", String(p.d % 2 === 0));
+      tb.querySelector('[data-pt="v"]').setAttribute("aria-pressed", String(p.d % 2 === 1));
+      tb.querySelector('[data-pt="flip"]').title = flipName(p);
+      tb.querySelector('[data-pt="flip"]').setAttribute("aria-label", flipName(p));
+    }
+    tb.hidden = false;
+    var bb = node.getBBox(), z = cam.z, tw = tb.offsetWidth, th = tb.offsetHeight;
+    var x0 = (bb.x - cam.x) * z, x1 = (bb.x + bb.width - cam.x) * z, y0 = (bb.y - cam.y) * z, y1 = (bb.y + bb.height - cam.y) * z;
+    if (x1 < 0 || x0 > VW || y1 < 0 || y0 > VH) { tb.hidden = true; return; }
+    var top = y0 - th - 6;
+    if (top < 6) top = Math.min(VH - th - 6, y1 + 6);
+    tb.style.left = Math.round(Math.max(6, Math.min(VW - tw - 6, (x0 + x1) / 2 - tw / 2))) + "px";
+    tb.style.top = Math.round(top) + "px";
+  }
+  function flipName(p) { return p.t === "V" && S.mode === "dc" ? "Flip it round (swaps + and −)" : "Flip it round (swaps its ends)"; }
   function lpath(s, e, h) {
     if (s[0] === e[0] || s[1] === e[1]) return [s, e];
     var c = h ? [e[0], s[1]] : [s[0], e[1]];
@@ -876,7 +1044,7 @@
     host.classList.toggle("wire-mode", tool === "wire");
     el.tip.textContent = tool === "wire"
       ? "Wire tool: drag from any dot to draw a wire. It bends once to reach where you let go. Press M or choose Move when you’re done."
-      : "Drag parts to move them. Drag from the end of a part to draw a wire. Drop a part onto a wire to put it in the wire. Zoom with + and −, a pinch, or Ctrl + scroll. Drag the empty board to move around, and drag the bar under the board to make it taller. Keys: R rotates, Delete removes, arrows nudge, + and − zoom, 0 fits, F is full screen, Ctrl+Z undoes.";
+      : "Drag parts to move them. Drag from the end of a part to draw a wire. Drop a part onto a wire to put it in the wire. Zoom with + and −, a pinch, or Ctrl + scroll. Drag the empty board to move around, and drag the bar under the board to make it taller. Select a part to turn it left–right or up–down. Keys: R switches it between left–right and up–down (or use H and V), Delete removes, arrows nudge, + and − zoom, 0 fits, F is full screen, Ctrl+Z undoes.";
   }
   /* ---------- the view: zoom and pan ----------
      cam.x, cam.y is the board point at the top-left of the view and cam.z the zoom (screen pixels per board unit; 1 = 100%). */
@@ -898,6 +1066,7 @@
     var lo = zmin();
     el.zr.value = String(lo >= ZMAX ? 0 : Math.round(1000 * Math.log(cam.z / lo) / Math.log(ZMAX / lo)));
     svg.classList.toggle("far", cam.z < 0.45);
+    placeTools();
   }
   /* zoom to z, keeping the board point under the screen point (sx, sy) where it is: the middle of the view by default */
   function zoomTo(z, sx, sy) {
@@ -988,7 +1157,7 @@
     if (!p && !w) {
       el.insp.innerHTML = '<h3 class="li-empty-h">Nothing selected</h3><p class="li-note">Tap a part on the board to change its value and see everything about it: voltage, current and power' +
         (S.mode === "ac" ? ", in RMS, peak, peak-to-peak and average, with its waveform." : ", plus its charge or time constant for capacitors and inductors.") + "</p>" +
-        '<ul class="li-tips"><li><b>Add</b> a part by dragging it from the list, or tap it to drop it in a free spot.</li><li><b>Wire</b> parts by dragging from the end of one to the end of another.</li><li><b>Insert</b> a part into a wire by dropping it on top of the wire.</li><li>Wires that cross or touch are joined. A dot shows each join.</li><li>A hollow red end isn’t connected to anything.</li></ul>';
+        '<ul class="li-tips"><li><b>Add</b> a part by dragging it from the list, or tap it to drop it in a free spot.</li><li><b>Wire</b> parts by dragging from the end of one to the end of another.</li><li><b>Insert</b> a part into a wire by dropping it on top of the wire.</li><li><b>Turn</b> a part left–right or up–down with the buttons that appear above it when you select it.</li><li>Wires that cross or touch are joined. A dot shows each join.</li><li>A hollow red end isn’t connected to anything.</li></ul>';
       return;
     }
     if (w) {
@@ -1013,7 +1182,11 @@
     } else {
       h += '<p class="li-note">' + (p.t === "A" ? "An ideal ammeter: it has no resistance. Put it in series to read the current through it." : "An ideal voltmeter: it draws no current. Put it across a part to read the voltage across it.") + "</p>";
     }
-    h += '</div><div class="li-acts"><button type="button" class="lab-b" data-act="rot">' + ICON.rot + 'Rotate</button><button type="button" class="lab-b" data-act="dup">' + ICON.dup + 'Duplicate</button><button type="button" class="lab-b" data-act="del">' + ICON.del + "Delete</button></div>" +
+    h += '</div><div class="lab-fld li-dir"><span>Direction</span><div class="li-dir-row">' +
+      '<div class="lab-seg" role="group" aria-label="Direction"><button type="button" data-act="h" aria-pressed="' + (p.d % 2 === 0) + '">' + ICON.horiz + "Left–right</button>" +
+      '<button type="button" data-act="v" aria-pressed="' + (p.d % 2 === 1) + '">' + ICON.vert + "Up–down</button></div>" +
+      '<button type="button" class="lab-b" data-act="flip" title="' + flipName(p) + '">' + ICON.flip + (p.t === "V" && S.mode === "dc" ? "Swap + and −" : "Flip") + "</button></div></div>" +
+      '<div class="li-acts"><button type="button" class="lab-b" data-act="dup">' + ICON.dup + 'Duplicate</button><button type="button" class="lab-b" data-act="del">' + ICON.del + "Delete</button></div>" +
       '<div class="li-read" id="li-read"></div>';
     el.insp.innerHTML = h;
     fillInsp();
@@ -1357,15 +1530,32 @@
     buildInsp();
     commit();
   }
-  function rotate(p) {
+  /* turn a part about its middle to face direction d; the wires on its ends follow it */
+  function setDir(p, d) {
     var pl = plan(p), e = ends(p), c = [(e[0][0] + e[1][0]) / 2, (e[0][1] + e[1][1]) / 2];
-    p.d = (p.d + 1) % 4;
+    p.d = d;
     p.x = c[0] - DIRS[p.d][0] * 2;
     p.y = c[1] - DIRS[p.d][1] * 2;
     clampPart(p);
     S.wires = follow(pl, p);
     insertInto(p);
-    tidy();
+    canon(pl);
+    buildInsp();
+    commit();
+  }
+  /* R swaps between left–right and up–down. Flip turns it end for end, so every way round can be reached without wires crossing */
+  function rotate(p) { turn(p, p.d % 2 === 0); }
+  /* lie it left–right or stand it up–down. A quarter turn, so a supply with + on the left gets + on top and back again */
+  function turn(p, upright) {
+    if ((p.d % 2 === 1) === upright) return;
+    setDir(p, upright ? (p.d + 1) % 4 : (p.d + 3) % 4);
+  }
+  /* flip it round where it is: its ends swap over and the wires stay put, so a supply's + and − change places */
+  function flip(p) {
+    var e = ends(p);
+    p.d = (p.d + 2) % 4;
+    p.x = e[1][0]; p.y = e[1][1];
+    buildInsp();
     commit();
   }
   function nudge(p, dx, dy) {
@@ -1374,7 +1564,7 @@
     clampPart(p);
     S.wires = follow(pl, p);
     insertInto(p);
-    tidy();
+    canon(pl);
     commit();
   }
   function duplicate(p) {
@@ -1568,7 +1758,7 @@
       dragging = false;
       if (a.moved && !cancel && (a.p.x !== a.ox || a.p.y !== a.oy)) {
         insertInto(a.p);
-        tidy();
+        canon(a.pl);
         commit();
       } else {
         if (cancel) { a.p.x = a.ox; a.p.y = a.oy; S.wires = a.pl.w; }
@@ -1611,6 +1801,16 @@
   board.addEventListener("gesturestart", function (ev) { ev.preventDefault(); gz = tlist().length ? 0 : cam.z; });
   board.addEventListener("gesturechange", function (ev) { ev.preventDefault(); if (gz) zoomTo(gz * ev.scale, ev.clientX, ev.clientY); });
   board.addEventListener("gestureend", function (ev) { ev.preventDefault(); gz = 0; });
+
+  el.pt.addEventListener("click", function (ev) {
+    var b = ev.target.closest("button"), p = partOf(sel);
+    if (!b) return;
+    var a = b.getAttribute("data-pt");
+    if (a === "del" && sel) remove(sel);
+    else if (a === "h" && p) turn(p, false);
+    else if (a === "v" && p) turn(p, true);
+    else if (a === "flip" && p) flip(p);
+  });
 
   /* the zoom buttons, slider and full screen */
   host.querySelector(".lab-cam").addEventListener("click", function (ev) {
@@ -1764,6 +1964,9 @@
     if (b.hasAttribute("data-on") && p) { p.on = b.getAttribute("data-on") === "1"; buildInsp(); commit(); return; }
     if (a === "del" && sel) remove(sel);
     else if (a === "rot" && p) rotate(p);
+    else if (a === "h" && p) turn(p, false);
+    else if (a === "v" && p) turn(p, true);
+    else if (a === "flip" && p) flip(p);
     else if (a === "dup" && p) duplicate(p);
   });
 
@@ -1779,6 +1982,8 @@
     var p = partOf(sel);
     if ((k === "Delete" || k === "Backspace") && sel) { ev.preventDefault(); remove(sel); }
     else if ((k === "r" || k === "R") && p) { ev.preventDefault(); rotate(p); }
+    else if ((k === "h" || k === "H") && p) { ev.preventDefault(); turn(p, false); }
+    else if ((k === "v" || k === "V") && p) { ev.preventDefault(); turn(p, true); }
     else if ((k === "w" || k === "W")) { tool = tool === "wire" ? "move" : "wire"; buildTools(); }
     else if (k === "m" || k === "M") { tool = "move"; buildTools(); }
     else if (k === "+" || k === "=") { ev.preventDefault(); zoomStep(1); }

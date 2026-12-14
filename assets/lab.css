@@ -120,6 +120,26 @@
 .lab-zv { min-width: 56px; color: var(--muted); }
 .lab-cb[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 .lab-zr { width: 120px; margin: 0 4px; accent-color: var(--accent); cursor: pointer; }
+.lab-ptools {
+  position: absolute; left: 0; top: 0;
+  display: flex; align-items: stretch; gap: 2px; padding: 3px;
+  border-radius: 13px; border: 1px solid var(--g-edge);
+  background: color-mix(in srgb, var(--surface) 96%, transparent);
+  box-shadow: var(--g-shadow);
+  touch-action: manipulation;
+}
+.lab-ptools[hidden] { display: none; }
+.lab-ptools button {
+  appearance: none; border: 0; background: transparent; color: var(--fg);
+  width: 40px; height: 40px; border-radius: 10px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.lab-ptools button:hover { background: var(--accent-soft); }
+.lab-ptools button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.lab-ptools svg { width: 20px; height: 20px; }
+.lab-ptools .pt-del { color: var(--no); }
+.lab-ptools .pt-sep { width: 1px; margin: 7px 3px; background: var(--g-edge); }
+.lab-ptools.is-wire .pt-part { display: none; }
 .lab-hud {
   display: none; position: absolute; left: 10px; top: 10px; max-width: calc(100% - 20px);
   padding: 7px 12px; border-radius: 12px; border: 1px solid var(--g-edge);
@@ -230,6 +250,9 @@ html.lab-full { overflow: hidden; }
 .li-pair { display: grid; grid-template-columns: minmax(0, 1fr) 6.4em; gap: 6px; }
 .li-pair2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .li-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.li-dir-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.li-dir .lab-seg button { display: inline-flex; align-items: center; gap: 6px; }
+.li-dir svg { width: 18px; height: 18px; flex: none; }
 .li-note { margin: 0; font-size: 14px; color: var(--muted); }
 .li-empty-h { color: var(--muted); }
 .li-tips { margin: 0; padding-left: 1.1em; font-size: 14px; color: var(--muted); display: grid; gap: 6px; }
