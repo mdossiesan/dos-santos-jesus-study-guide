@@ -36,6 +36,21 @@
   var LINKS = [
     { id: "notes", title: "My Notes", meta: "Write notes that save on this device", href: "notes/", icon: "note" }
   ];
+  /* tools: shown on the home page between the study guides and notes, and at the top of the menu */
+  var TOOLS = [
+    {
+      id: "lab",
+      title: "Circuit Builder",
+      meta: "Drag-and-drop DC and AC circuits, solved as you build",
+      tags: ["DC & AC", "Drag & drop", "RMS · peak · p-p · average"],
+      href: "circuit-builder/",
+      icon: "lab",
+      actions: [
+        { label: "Build a DC circuit", href: "circuit-builder/?mode=dc" },
+        { label: "Build an AC circuit", href: "circuit-builder/?mode=ac" }
+      ]
+    }
+  ];
 
   var script = document.currentScript;
   var root = (script && script.getAttribute("data-root")) || "";
@@ -44,12 +59,13 @@
   function quizzesOf(it) {
     return it.quizzes || (it.quiz ? [{ id: it.quiz.id, href: it.quiz.href, label: "Random quiz" }] : []);
   }
-  window.SITE = { NAV: NAV, LINKS: LINKS, root: root, quizzesOf: quizzesOf };
+  window.SITE = { NAV: NAV, LINKS: LINKS, TOOLS: TOOLS, root: root, quizzesOf: quizzesOf };
 
   var ICONS = {
     close: '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
     home: '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.5 9.5L10 4l6.5 5.5V16a1 1 0 0 1-1 1h-3.5v-4.5h-4V17H4.5a1 1 0 0 1-1-1V9.5z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
     note: '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M13.5 3.5l3 3L8 15H5v-3l8.5-8.5z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M11.5 5.5l3 3" stroke="currentColor" stroke-width="1.6"/></svg>',
+    lab: '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2.5" stroke="currentColor" stroke-width="1.6"/><path d="M5 10h2l1-2.2 2 4.4 2-4.4 1 2.2h2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     shuffle: '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h3.5c2 0 3 1 4 3s2 3 4 3H17M3 14h3.5c1.3 0 2.2-.5 2.9-1.3M17 6h-2.5c-1.3 0-2.2.5-2.9 1.3M15 4l2 2-2 2M15 10l2 2-2 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     chev: '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
@@ -71,7 +87,7 @@
     '<nav class="nav" aria-label="Topics">' +
       '<div class="nav-top">' +
         '<a class="nav-home" href="' + homeHref + '"' + cur("home") + ">" + ICONS.home + "Home</a>";
-  LINKS.forEach(function (l) {
+  TOOLS.concat(LINKS).forEach(function (l) {
     html += '<a class="nav-home" href="' + root + l.href + '"' + cur(l.id) + ">" + (ICONS[l.icon] || "") + esc(l.title) + "</a>";
   });
   html += "</div>";

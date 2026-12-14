@@ -24,18 +24,21 @@
     --dc: #34529c; --dc-soft: #e8edf7; --dc-on: #ffffff; --dc-glow: rgba(52, 82, 156, 0.32); --dc-wash: rgba(52, 82, 156, 0.08); --dc-line: rgba(52, 82, 156, 0.32);
     --ac: #a8541b; --ac-soft: #f8ebe0; --ac-on: #ffffff; --ac-glow: rgba(168, 84, 27, 0.32); --ac-wash: rgba(214, 120, 48, 0.11); --ac-line: rgba(168, 84, 27, 0.32);
     --me: #1d7468; --me-soft: #e0f2ef; --me-on: #ffffff; --me-glow: rgba(29, 116, 104, 0.3); --me-wash: rgba(29, 116, 104, 0.08); --me-line: rgba(29, 116, 104, 0.32);
+    --lab: #6145b0; --lab-soft: #eeeafa; --lab-on: #ffffff; --lab-glow: rgba(97, 69, 176, 0.3); --lab-wash: rgba(97, 69, 176, 0.08); --lab-line: rgba(97, 69, 176, 0.32);
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --dc: #93abe6; --dc-soft: #1c2436; --dc-on: #0f1420; --dc-glow: rgba(147, 171, 230, 0.26); --dc-wash: rgba(147, 171, 230, 0.1); --dc-line: rgba(147, 171, 230, 0.36);
       --ac: #f0a066; --ac-soft: #2b2017; --ac-on: #1a1008; --ac-glow: rgba(240, 160, 102, 0.26); --ac-wash: rgba(240, 160, 102, 0.1); --ac-line: rgba(240, 160, 102, 0.36);
       --me: #6fd1bd; --me-soft: #142a26; --me-on: #0b1a17; --me-glow: rgba(111, 209, 189, 0.22); --me-wash: rgba(111, 209, 189, 0.09); --me-line: rgba(111, 209, 189, 0.36);
+      --lab: #b9a4f4; --lab-soft: #221d33; --lab-on: #140f22; --lab-glow: rgba(185, 164, 244, 0.24); --lab-wash: rgba(185, 164, 244, 0.1); --lab-line: rgba(185, 164, 244, 0.36);
     }
   }
   :root[data-theme="dark"] {
     --dc: #93abe6; --dc-soft: #1c2436; --dc-on: #0f1420; --dc-glow: rgba(147, 171, 230, 0.26); --dc-wash: rgba(147, 171, 230, 0.1); --dc-line: rgba(147, 171, 230, 0.36);
     --ac: #f0a066; --ac-soft: #2b2017; --ac-on: #1a1008; --ac-glow: rgba(240, 160, 102, 0.26); --ac-wash: rgba(240, 160, 102, 0.1); --ac-line: rgba(240, 160, 102, 0.36);
     --me: #6fd1bd; --me-soft: #142a26; --me-on: #0b1a17; --me-glow: rgba(111, 209, 189, 0.22); --me-wash: rgba(111, 209, 189, 0.09); --me-line: rgba(111, 209, 189, 0.36);
+    --lab: #b9a4f4; --lab-soft: #221d33; --lab-on: #140f22; --lab-glow: rgba(185, 164, 244, 0.24); --lab-wash: rgba(185, 164, 244, 0.1); --lab-line: rgba(185, 164, 244, 0.36);
   }
 
   /* Header */
@@ -151,6 +154,7 @@
   .card:hover { border-color: var(--tone); box-shadow: 0 24px 48px -20px var(--tone-glow); transform: translateY(-4px); }
   .tone-dc { --tone: var(--dc); --tone-soft: var(--dc-soft); --tone-on: var(--dc-on); --tone-glow: var(--dc-glow); --tone-wash: var(--dc-wash); --tone-line: var(--dc-line); }
   .tone-ac { --tone: var(--ac); --tone-soft: var(--ac-soft); --tone-on: var(--ac-on); --tone-glow: var(--ac-glow); --tone-wash: var(--ac-wash); --tone-line: var(--ac-line); }
+  .tone-lab { --tone: var(--lab); --tone-soft: var(--lab-soft); --tone-on: var(--lab-on); --tone-glow: var(--lab-glow); --tone-wash: var(--lab-wash); --tone-line: var(--lab-line); }
   .tone-me { --tone: var(--me); --tone-soft: var(--me-soft); --tone-on: var(--me-on); --tone-glow: var(--me-glow); --tone-wash: var(--me-wash); --tone-line: var(--me-line); }
   .card-trace {
     position: absolute;
@@ -337,7 +341,7 @@
     <div class="wrap">
       <div class="section-head reveal">
         <p class="eyebrow">How it works</p>
-        <h2 id="how-title">Three ways to study</h2>
+        <h2 id="how-title">Four ways to study</h2>
       </div>
       <div class="features">
         <div class="feature reveal">
@@ -349,6 +353,11 @@
           <span class="f-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 7h4c2.5 0 3.5 1.5 5 5s2.5 5 5 5h4M3 17h4c1.5 0 2.5-.6 3.3-1.6M21 7h-4c-1.5 0-2.5.6-3.3 1.6M18 4l3 3-3 3M18 14l3 3-3 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           <h3>Random quizzes</h3>
           <p>Questions one at a time in a new order every time. See your score at the end, then retry just the ones you missed.</p>
+        </div>
+        <div class="feature reveal">
+          <span class="f-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="3" stroke="currentColor" stroke-width="1.6"/><path d="M6 12h2.5l1.2-2.6 2.4 5.2 2.4-5.2 1.2 2.6H18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <h3>Build circuits</h3>
+          <p>Drag resistors, capacitors, inductors, lamps and meters onto a board. Every voltage and current is worked out as you build.</p>
         </div>
         <div class="feature reveal">
           <span class="f-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M16 4l4 4L9 19H5v-4L16 4z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M13.5 6.5l4 4" stroke="currentColor" stroke-width="1.6"/></svg></span>
@@ -371,7 +380,7 @@
       <ul id="foot-guides"></ul>
     </div>
     <div>
-      <h3>Quizzes and notes</h3>
+      <h3>Quizzes and tools</h3>
       <ul id="foot-tools"></ul>
     </div>
   </div>
@@ -381,7 +390,7 @@
   </div>
 </footer>
 
-<script src="assets/site.js?v=17" data-root=""></script>
+<script src="assets/site.js?v=18" data-root=""></script>
 <script>
 (function () {
   var SITE = window.SITE;
@@ -451,6 +460,26 @@
     SITE.quizzesOf(it).forEach(function (qz) { acts.appendChild(pill(SITE.root + qz.href, qz.label, false)); });
     return c;
   }
+  function toolCard(l) {
+    var c = makeCard("lab", (SITE.ICONS[l.icon] || "").replace('viewBox="0 0 20 20"', 'viewBox="1 1 18 18"'), "Build", l.title);
+    var d = document.createElement("p");
+    d.className = "card-desc";
+    d.textContent = l.meta;
+    c.querySelector(".card-body").appendChild(d);
+    var tags = document.createElement("div");
+    tags.className = "card-tags";
+    (l.tags || []).forEach(function (t) {
+      var s = document.createElement("span");
+      s.className = "tag";
+      s.textContent = t;
+      tags.appendChild(s);
+    });
+    c.querySelector(".card-body").appendChild(tags);
+    var acts = c.querySelector(".card-actions");
+    acts.appendChild(pill(SITE.root + l.href, "Open the builder", true));
+    (l.actions || []).forEach(function (a) { acts.appendChild(pill(SITE.root + a.href, a.label, false)); });
+    return c;
+  }
   function linkCard(l) {
     var c = makeCard("me", SITE.ICONS[l.icon] || "", "Personal", l.title);
     var d = document.createElement("p");
@@ -470,6 +499,11 @@
         footTools.appendChild(item(SITE.root + qz.href, qz.label === "Random quiz" ? it.title + " quiz" : qz.label));
       });
     });
+  });
+  (SITE.TOOLS || []).forEach(function (l) {
+    nav.appendChild(link(SITE.root + l.href, l.title));
+    cards.appendChild(toolCard(l));
+    footTools.appendChild(item(SITE.root + l.href, l.title));
   });
   SITE.LINKS.forEach(function (l) {
     nav.appendChild(link(SITE.root + l.href, l.title));
