@@ -43,7 +43,7 @@
   function wrapAng(a) { while (a > 180) a -= 360; while (a <= -180) a += 360; return a; }
 
   /* ---------- parts ---------- */
-  var G = 20, COLS = 40, ROWS = 26, LEN = 4, BW = COLS * G, BH = ROWS * G;
+  var G = 20, COLS = 240, ROWS = 160, LEN = 4, BW = COLS * G, BH = ROWS * G;
   var DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
   var KC = 1e-12;   /* in DC a capacitor is a tiny conductance KC × C: it blocks current, and capacitors in series share the voltage in inverse ratio to C */
   var MULT = { "": 1, k: 1e3, M: 1e6, m: 1e-3, "µ": 1e-6, n: 1e-9, p: 1e-12 };
@@ -108,7 +108,7 @@
   var S = { mode: "dc", f: "50", form: "rms", parts: [], wires: [], nid: 1, vals: true, nodes: false };
   var FORMS = { rms: [1, "rms", "RMS"], peak: [Math.SQRT2, "peak", "Peak"], pp: [2 * Math.SQRT2, "p-p", "Peak-to-peak"], avg: [2 * Math.SQRT2 / Math.PI, "avg", "Average"] };
   var FORM_KEYS = ["rms", "peak", "pp", "avg"];
-  var sel = null, tool = "move", zoom = 1, RES = { empty: true, parts: {} }, dragging = false;
+  var sel = null, tool = "move", RES = { empty: true, parts: {} }, dragging = false;
 
   function isInt(x) { return typeof x === "number" && isFinite(x) && Math.floor(x) === x; }
   function okPt(q) { return Array.isArray(q) && q.length === 2 && isInt(q[0]) && isInt(q[1]) && q[0] >= 1 && q[0] <= COLS - 1 && q[1] >= 1 && q[1] <= ROWS - 1; }
@@ -118,7 +118,7 @@
     var keep = S.mode;
     S.mode = o.mode === "ac" ? "ac" : "dc";
     var out = { mode: S.mode, f: str(o.f, "50"), parts: [], wires: [] }, ids = {}, nums = {}, top = 0;
-    o.parts.slice(0, 80).forEach(function (p) {
+    o.parts.slice(0, 300).forEach(function (p) {
       if (!p || !TYPES[p.t] || !isInt(p.x) || !isInt(p.y) || [0, 1, 2, 3].indexOf(p.d) < 0 || !isInt(p.id) || p.id < 1 || ids[p.id]) return;
       var q = fresh(p.t);
       q.x = p.x; q.y = p.y; q.d = p.d; q.id = p.id;
@@ -136,7 +136,7 @@
       out.parts.push(q);
     });
     out.parts.forEach(function (q) { if (!q.n) { var n = 1; while (nums[q.t + n]) n++; q.n = n; nums[q.t + n] = 1; } });
-    o.wires.slice(0, 400).forEach(function (w) {
+    o.wires.slice(0, 1200).forEach(function (w) {
       if (!w || !okPt(w.a) || !okPt(w.b) || (w.a[0] !== w.b[0] && w.a[1] !== w.b[1])) return;
       var id = isInt(w.id) && w.id > 0 && !ids[w.id] ? w.id : 0;
       if (id) { ids[id] = 1; top = Math.max(top, id); }
@@ -636,7 +636,10 @@
     redo: '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M12.5 5L16 8.5 12.5 12M15.5 8.5H8a4 4 0 0 0 0 8h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     rot: '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15.5 9.5A5.5 5.5 0 1 1 13.8 5.6M14 2.5v3.6h-3.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     dup: '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="7" y="7" width="9" height="9" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M13 4.5V4a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h.5" stroke="currentColor" stroke-width="1.6"/></svg>',
-    del: '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 6h12M8 6V4h4v2M6 6l.8 10h6.4L14 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    del: '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 6h12M8 6V4h4v2M6 6l.8 10h6.4L14 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    fit: '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><rect x="7" y="7.5" width="6" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/></svg>',
+    full: '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M12 3h5v5M8 17H3v-5M17 3l-5.5 5.5M3 17l5.5-5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    unfull: '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16.5 8.5h-5v-5M3.5 11.5h5v5M11.5 8.5L17 3M8.5 11.5L3 17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
   function palIcon(t) {
     var s = '<svg viewBox="-2 -20 84 40" aria-hidden="true"><g class="sym">' + symbol({ t: t, on: true }) + "</g>";
@@ -656,7 +659,6 @@
       '<div class="lab-row lab-opts">' +
         '<label class="lab-chk"><input type="checkbox" id="lab-vals"> Show readings on the board</label>' +
         '<label class="lab-chk"><input type="checkbox" id="lab-nodes"> Show node letters</label>' +
-        '<div class="lab-zoom" role="group" aria-label="Zoom"><button type="button" class="lab-b" data-zoom="-1" aria-label="Zoom out">−</button><span id="lab-zv">100%</span><button type="button" class="lab-b" data-zoom="1" aria-label="Zoom in">+</button><button type="button" class="lab-b lab-fit" data-zoom="fit">Fit circuit</button></div>' +
       "</div>" +
     "</div>" +
     '<div class="lab-main">' +
@@ -665,10 +667,21 @@
         '<p class="lab-pal-h">Drag onto the board</p>' +
         ORDER.map(function (t) { return '<button type="button" class="pal-part pal-' + t + '" data-add="' + t + '">' + palIcon(t) + "<span>" + (t === "V" ? "Supply" : TYPES[t].name) + "</span></button>"; }).join("") +
       "</div>" +
-      '<div class="lab-board-col"><div class="lab-board" id="lab-board"><svg class="lab-svg" id="lab-svg" viewBox="0 0 ' + BW + " " + BH + '" role="group" aria-label="Circuit board">' +
+      '<div class="lab-board-col"><div class="lab-board" id="lab-board"><svg class="lab-svg" id="lab-svg" viewBox="0 0 ' + BW + " " + BH + '" preserveAspectRatio="xMinYMin meet" role="group" aria-label="Circuit board">' +
         '<defs><pattern id="lab-dots" width="' + G + '" height="' + G + '" patternUnits="userSpaceOnUse" x="-' + G / 2 + '" y="-' + G / 2 + '"><circle cx="' + G / 2 + '" cy="' + G / 2 + '" r="1.15" class="lb-dot"/></pattern>' +
+        '<pattern id="lab-dots2" width="' + 5 * G + '" height="' + 5 * G + '" patternUnits="userSpaceOnUse" x="-' + G * 2.5 + '" y="-' + G * 2.5 + '"><circle cx="' + G * 2.5 + '" cy="' + G * 2.5 + '" r="4" class="lb-dot"/></pattern>' +
         '<radialGradient id="lab-glow"><stop offset="0" stop-color="#ffd54a" stop-opacity=".95"/><stop offset=".55" stop-color="#ffcf40" stop-opacity=".45"/><stop offset="1" stop-color="#ffcf40" stop-opacity="0"/></radialGradient></defs>' +
-        '<rect class="lb-bg" width="' + BW + '" height="' + BH + '"/><g class="lb-wires"></g><g class="lb-parts"></g><g class="lb-marks"></g><g class="lb-over"></g></svg></div>' +
+        '<rect class="lb-paper" width="' + BW + '" height="' + BH + '"/><rect class="lb-bg" width="' + BW + '" height="' + BH + '"/><g class="lb-wires"></g><g class="lb-parts"></g><g class="lb-marks"></g><g class="lb-over"></g></svg>' +
+        '<div class="lab-hud" id="lab-hud" aria-hidden="true"></div><div class="lab-hint" id="lab-hint" aria-hidden="true"></div>' +
+        '<div class="lab-cam" role="group" aria-label="Zoom and view">' +
+          '<button type="button" class="lab-cb lab-pm" data-zoom="-1" aria-label="Zoom out" title="Zoom out (−)">−</button>' +
+          '<input type="range" class="lab-zr" id="lab-zr" min="0" max="1000" step="1" aria-label="Zoom">' +
+          '<button type="button" class="lab-cb lab-pm" data-zoom="1" aria-label="Zoom in" title="Zoom in (+)">+</button>' +
+          '<button type="button" class="lab-cb lab-zv" id="lab-zv" data-zoom="100" title="Back to 100%" aria-label="Zoom level. Press to go back to 100%">100%</button>' +
+          '<button type="button" class="lab-cb lab-cbw" data-zoom="fit" title="Fit the whole circuit on the board (0)">' + ICON.fit + "<span>Fit</span></button>" +
+          '<button type="button" class="lab-cb lab-cbw" data-do="full" aria-pressed="false" title="Full screen (F)">' + ICON.full + "<span>Full screen</span></button>" +
+        "</div></div>" +
+        '<button type="button" class="lab-grip" id="lab-grip" aria-label="Board height. Drag, or use the up and down arrow keys, to make the board taller or shorter" title="Drag to make the board taller or shorter. Double-click to reset."><span></span></button>' +
         '<p class="lab-tip" id="lab-tip"></p></div>' +
       '<aside class="lab-card lab-insp" id="lab-insp" aria-label="Selected part"></aside>' +
     "</div>" +
@@ -686,7 +699,7 @@
 
   function $(id) { return document.getElementById(id); }
   var svg = $("lab-svg"), board = $("lab-board"), elW = svg.querySelector(".lb-wires"), elP = svg.querySelector(".lb-parts"), elM = svg.querySelector(".lb-marks"), elO = svg.querySelector(".lb-over");
-  var el = { f: $("lab-f"), insp: $("lab-insp"), msg: $("lab-msg"), warn: $("lab-warn"), cards: $("lab-cards"), more: $("lab-more"), tbl: $("lab-tbl"), ntbl: $("lab-ntbl"), nnote: $("lab-nnote"), nd: $("lab-nd"), swd: $("lab-swd"), sw: $("lab-sw"), steps: $("lab-steps"), tip: $("lab-tip"), ex: $("lab-ex"), zv: $("lab-zv"), status: $("lab-status") };
+  var el = { f: $("lab-f"), insp: $("lab-insp"), msg: $("lab-msg"), warn: $("lab-warn"), cards: $("lab-cards"), more: $("lab-more"), tbl: $("lab-tbl"), ntbl: $("lab-ntbl"), nnote: $("lab-nnote"), nd: $("lab-nd"), swd: $("lab-swd"), sw: $("lab-sw"), steps: $("lab-steps"), tip: $("lab-tip"), ex: $("lab-ex"), zv: $("lab-zv"), zr: $("lab-zr"), hud: $("lab-hud"), hint: $("lab-hint"), grip: $("lab-grip"), status: $("lab-status") };
 
   /* ---------- drawing the board ---------- */
   function symbol(p) {
@@ -842,11 +855,12 @@
     ex.wires.forEach(function (path) { for (var k = 1; k < path.length; k++) wires.push({ id: id++, a: path[k - 1].slice(), b: path[k].slice() }); });
     S.mode = keep;
     apply({ mode: mode, f: ex.f, parts: parts, wires: wires, nid: id });
+    centre();
     sel = null;
     buildTools();
     buildInsp();
     commit();
-    if (zoom > 1) fitView(true);
+    fitStart();
   }
   function buildTools() {
     host.classList.toggle("is-ac", S.mode === "ac");
@@ -862,14 +876,48 @@
     host.classList.toggle("wire-mode", tool === "wire");
     el.tip.textContent = tool === "wire"
       ? "Wire tool: drag from any dot to draw a wire. It bends once to reach where you let go. Press M or choose Move when you’re done."
-      : "Drag parts to move them. Drag from the end of a part to draw a wire. Drop a part onto a wire to put it in the wire. Keys: R rotates, Delete removes, arrows nudge, Ctrl+Z undoes.";
+      : "Drag parts to move them. Drag from the end of a part to draw a wire. Drop a part onto a wire to put it in the wire. Zoom with + and −, a pinch, or Ctrl + scroll. Drag the empty board to move around, and drag the bar under the board to make it taller. Keys: R rotates, Delete removes, arrows nudge, + and − zoom, 0 fits, F is full screen, Ctrl+Z undoes.";
   }
-  function setZoom(z) {
-    zoom = Math.max(1, Math.min(3, z));
-    svg.style.width = zoom * 100 + "%";
-    el.zv.textContent = Math.round(zoom * 100) + "%";
+  /* ---------- the view: zoom and pan ----------
+     cam.x, cam.y is the board point at the top-left of the view and cam.z the zoom (screen pixels per board unit; 1 = 100%). */
+  var cam = { x: 0, y: 0, z: 1 }, VW = 0, VH = 0, ZMAX = 4, full = false, needFit = true;
+  var ZSTEPS = [0.1, 0.15, 0.2, 0.25, 0.33, 0.5, 0.67, 0.75, 0.9, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4];
+  function measure() { VW = board.clientWidth; VH = board.clientHeight; }
+  function zmin() { return VW && VH ? Math.max(0.08, Math.min(ZMAX, VW / BW, VH / BH)) : 0.2; }
+  function clampZ(z) { return Math.max(zmin(), Math.min(ZMAX, z)); }
+  function r2(v) { return Math.round(v * 100) / 100; }
+  function applyCam() {
+    if (!VW || !VH) return;
+    cam.z = clampZ(cam.z);
+    var w = VW / cam.z, h = VH / cam.z;
+    /* the middle of the view stays on the board, so you can't get lost off the edge */
+    var cx = Math.max(0, Math.min(BW, cam.x + w / 2)), cy = Math.max(0, Math.min(BH, cam.y + h / 2));
+    cam.x = cx - w / 2; cam.y = cy - h / 2;
+    svg.setAttribute("viewBox", r2(cam.x) + " " + r2(cam.y) + " " + r2(w) + " " + r2(h));
+    el.zv.textContent = Math.round(cam.z * 100) + "%";
+    var lo = zmin();
+    el.zr.value = String(lo >= ZMAX ? 0 : Math.round(1000 * Math.log(cam.z / lo) / Math.log(ZMAX / lo)));
+    svg.classList.toggle("far", cam.z < 0.45);
   }
-  /* zoom so the whole circuit (with its labels) fills the board's width, and scroll it into the middle */
+  /* zoom to z, keeping the board point under the screen point (sx, sy) where it is: the middle of the view by default */
+  function zoomTo(z, sx, sy) {
+    var r = svg.getBoundingClientRect();
+    var px = sx == null ? VW / 2 : sx - r.left, py = sy == null ? VH / 2 : sy - r.top;
+    var wx = cam.x + px / cam.z, wy = cam.y + py / cam.z;
+    cam.z = clampZ(z);
+    cam.x = wx - px / cam.z; cam.y = wy - py / cam.z;
+    applyCam();
+  }
+  function zoomStep(dir) {
+    var z = cam.z, nz = dir > 0 ? ZSTEPS.filter(function (s2) { return s2 > z * 1.01; })[0] : ZSTEPS.filter(function (s2) { return s2 < z * 0.99; }).pop();
+    zoomTo(nz || (dir > 0 ? ZMAX : zmin()));
+  }
+  function lookAt(cx, cy) { cam.z = clampZ(cam.z); cam.x = cx - VW / cam.z / 2; cam.y = cy - VH / cam.z / 2; applyCam(); }
+  function viewGrid() {
+    if (!VW || !VH) return null;
+    return [Math.ceil(cam.x / G), Math.ceil(cam.y / G), Math.floor((cam.x + VW / cam.z) / G), Math.floor((cam.y + VH / cam.z) / G)];
+  }
+  /* the circuit's extent in grid squares, with room for its labels */
   function bbox() {
     var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     function add(q) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }
@@ -878,13 +926,57 @@
     if (!isFinite(x0)) return null;
     return [x0 - 1.5, y0 - 2.5, x1 + 4.5, y1 + 3];
   }
-  function fitView(center) {
-    var bb = bbox(), bw = board.clientWidth;
-    if (!bb || !bw) return;
-    if (!center) setZoom(Math.min(3, Math.max(1, BW / ((bb[2] - bb[0]) * G))));
-    var k = bw * zoom / BW;
-    board.scrollLeft = ((bb[0] + bb[2]) / 2) * G * k - bw / 2;
-    board.scrollTop = ((bb[1] + bb[3]) / 2) * G * k - board.clientHeight / 2;
+  /* zoom so the whole circuit (with its labels) fits on the board, and put it in the middle */
+  function fitView(minZ) {
+    measure();
+    if (!VW || !VH) { needFit = true; return; }
+    needFit = false;
+    var bb = bbox();
+    if (!bb) { cam.z = 1; lookAt(BW / 2, BH / 2); return; }
+    var z = Math.min(VW / ((bb[2] - bb[0]) * G), VH / ((bb[3] - bb[1]) * G), 2);
+    cam.z = clampZ(Math.max(z, minZ || 0));
+    lookAt((bb[0] + bb[2]) / 2 * G, (bb[1] + bb[3]) / 2 * G);
+  }
+  /* on a phone a whole circuit would be too small to read, so start a little closer */
+  function fitStart() { measure(); fitView(VW && VW < 600 ? 0.62 : 0); }
+  /* bring a part into view if it's off the screen */
+  function reveal(p) {
+    var v = viewGrid(), e = ends(p);
+    if (!v) return;
+    var inside = e.every(function (q2) { return q2[0] >= v[0] + 1 && q2[0] <= v[2] - 1 && q2[1] >= v[1] + 1 && q2[1] <= v[3] - 1; });
+    if (!inside) lookAt((e[0][0] + e[1][0]) / 2 * G, (e[0][1] + e[1][1]) / 2 * G);
+  }
+  /* move the whole circuit to the middle of the board, so there's room all round */
+  function centre() {
+    var bb = bbox();
+    if (!bb) return;
+    var dx = Math.round(COLS / 2 - (bb[0] + bb[2]) / 2), dy = Math.round(ROWS / 2 - (bb[1] + bb[3]) / 2);
+    if (!dx && !dy) return;
+    S.parts.forEach(function (p) { p.x += dx; p.y += dy; });
+    S.wires.forEach(function (w) { w.a = [w.a[0] + dx, w.a[1] + dy]; w.b = [w.b[0] + dx, w.b[1] + dy]; });
+  }
+  function nearEdge() { var bb = bbox(); return !!bb && (bb[0] < 6 || bb[1] < 6 || bb[2] > COLS - 6 || bb[3] > ROWS - 6); }
+  /* when the board changes size the view keeps its top-left corner (or its middle, going in and out of full screen),
+     and the selected part stays in sight */
+  function onResize(keepMiddle) {
+    var ow = VW, oh = VH, mx = cam.x + ow / cam.z / 2, my = cam.y + oh / cam.z / 2;
+    measure();
+    if (!VW || !VH) return;
+    if (needFit || !ow || !oh) { fitStart(); return; }
+    if (ow === VW && oh === VH) return;
+    if (keepMiddle === true) lookAt(mx, my); else applyCam();
+    var p = partOf(sel);
+    if (p) reveal(p);
+  }
+  function setFull(on) {
+    full = on;
+    host.classList.toggle("is-full", on);
+    document.documentElement.classList.toggle("lab-full", on);
+    var b = host.querySelector('[data-do="full"]');
+    b.setAttribute("aria-pressed", String(on));
+    b.innerHTML = on ? ICON.unfull + "<span>Exit full screen</span>" : ICON.full + "<span>Full screen</span>";
+    b.title = on ? "Exit full screen (F or Esc)" : "Full screen (F)";
+    onResize(true);
   }
 
   /* ---------- the selected part ---------- */
@@ -892,6 +984,7 @@
   function inp(f, v) { return '<input type="text" inputmode="decimal" autocomplete="off" data-f="' + f + '" value="' + esc(v) + '">'; }
   function buildInsp() {
     var p = partOf(sel), w = !p && sel ? find(sel) : null, h;
+    host.classList.toggle("has-sel", !!(p || w));
     if (!p && !w) {
       el.insp.innerHTML = '<h3 class="li-empty-h">Nothing selected</h3><p class="li-note">Tap a part on the board to change its value and see everything about it: voltage, current and power' +
         (S.mode === "ac" ? ", in RMS, peak, peak-to-peak and average, with its waveform." : ", plus its charge or time constant for capacitors and inductors.") + "</p>" +
@@ -1206,6 +1299,13 @@
     renderBoard();
     renderResults();
     fillInsp();
+    /* the totals strip shown on the board in full screen */
+    var t = RES.tot;
+    el.hud.classList.toggle("is-err", !!RES.err);
+    el.hud.textContent = RES.empty ? "" : RES.err ? RES.err
+      : t ? (S.mode === "dc" ? "IT " + eng(t.IT.re, "A") + " · RT " + eng(t.ZT.re, "Ω") + " · PT " + eng(t.P, "W")
+        : "IT " + q(cabs(t.IT), "A") + " · ZT " + pol(t.ZT, "Ω") + " · PF " + pfText(t))
+      : RES.Ptot != null ? "Total power used " + eng(RES.Ptot, "W") : "";
     if (el.status) el.status.textContent = (S.mode === "dc" ? "DC" : "AC " + (S.f || "?") + " Hz") + " · " + S.parts.length + (S.parts.length === 1 ? " part" : " parts");
     el.f.classList.toggle("bad", !!RES.badF);
     var ub = host.querySelector('[data-do="undo"]'), rb = host.querySelector('[data-do="redo"]');
@@ -1221,15 +1321,18 @@
     return o;
   }
   function freeSpot(p) {
-    var o = occupied(), best = null;
-    for (var y = 4; y <= ROWS - 4 && !best; y += 2) {
-      for (var x = 4; x <= COLS - 8 && !best; x += 2) {
-        var clear = true;
-        for (var yy = y - 3; yy <= y + 3 && clear; yy++) for (var xx = x - 2; xx <= x + 6 && clear; xx++) if (o[xx + "," + yy]) clear = false;
-        if (clear) best = [x, y];
-      }
+    var o = occupied(), v = viewGrid(), c = v ? [(v[0] + v[2]) / 2, (v[1] + v[3]) / 2] : [COLS / 2, ROWS / 2];
+    function clear(x, y) { for (var yy = y - 3; yy <= y + 3; yy++) for (var xx = x - 2; xx <= x + 6; xx++) if (o[xx + "," + yy]) return false; return true; }
+    function scan(x0, y0, x1, y1) {
+      var list = [];
+      x0 = Math.ceil(x0 / 2) * 2; y0 = Math.ceil(y0 / 2) * 2;
+      for (var y = y0; y <= y1; y += 2) for (var x = x0; x <= x1; x += 2) list.push([x, y]);
+      list.sort(function (a, b) { return Math.hypot(a[0] + 2 - c[0], a[1] - c[1]) - Math.hypot(b[0] + 2 - c[0], b[1] - c[1]); });
+      for (var i = 0; i < list.length; i++) if (clear(list[i][0], list[i][1])) return list[i];
+      return null;
     }
-    best = best || [18, 12];
+    var best = (v && scan(Math.max(4, v[0] + 2), Math.max(4, v[1] + 3), Math.min(COLS - 8, v[2] - 7), Math.min(ROWS - 4, v[3] - 3))) ||
+      scan(4, 4, COLS - 8, ROWS - 4) || [Math.round(COLS / 2), Math.round(ROWS / 2)];
     p.x = best[0]; p.y = best[1];
   }
   function addPart(t, at) {
@@ -1245,6 +1348,7 @@
     if (tool === "wire") { tool = "move"; buildTools(); }
     buildInsp();
     commit();
+    if (!at) reveal(p);
   }
   function remove(id) {
     S.parts = S.parts.filter(function (p) { return p.id !== id; });
@@ -1283,6 +1387,7 @@
     sel = c.id;
     buildInsp();
     commit();
+    reveal(c);
   }
   function select(id) {
     if (sel === id) return;
@@ -1308,14 +1413,81 @@
   var act = null, raf = 0;
   function frame() { if (!raf) raf = requestAnimationFrame(function () { raf = 0; if (act && act.kind === "move") renderBoard(); else renderOver(); }); }
 
+  /* dragging a part or a wire to the edge of the view moves the view along */
+  var edge = null, edgeRaf = 0;
+  function edgeVec(ev) {
+    var r = svg.getBoundingClientRect(), m = Math.min(36, r.width / 8, r.height / 8), vx = 0, vy = 0;
+    if (ev.clientX < r.left + m) vx = -1; else if (ev.clientX > r.right - m) vx = 1;
+    if (ev.clientY < r.top + m) vy = -1; else if (ev.clientY > r.bottom - m) vy = 1;
+    return vx || vy ? [vx, vy] : null;
+  }
+  function edgePan(ev, fn) {
+    var v = edgeVec(ev);
+    edge = v ? { v: v, ev: { clientX: ev.clientX, clientY: ev.clientY, pointerId: ev.pointerId }, fn: fn } : null;
+    if (edge && !edgeRaf) edgeRaf = requestAnimationFrame(edgeStep);
+  }
+  function edgeStep() {
+    edgeRaf = 0;
+    if (!edge || !(act || palDrag)) { edge = null; return; }
+    var ox = cam.x, oy = cam.y, sp = 8 / cam.z;
+    cam.x += edge.v[0] * sp; cam.y += edge.v[1] * sp;
+    applyCam();
+    if (cam.x !== ox || cam.y !== oy) edge.fn(edge.ev);
+    edgeRaf = requestAnimationFrame(edgeStep);
+  }
+
+  /* two fingers: pinch to zoom, and move them together to pan */
+  var touches = {}, pinch = null;
+  function tlist() { return Object.keys(touches).map(function (k) { return touches[k]; }); }
+  function pinchMid() {
+    var t = tlist(), r = svg.getBoundingClientRect();
+    return { x: (t[0].x + t[1].x) / 2 - r.left, y: (t[0].y + t[1].y) / 2 - r.top, d: Math.max(10, Math.hypot(t[0].x - t[1].x, t[0].y - t[1].y)) };
+  }
+  function startPinch() {
+    var m = pinchMid();
+    pinch = { d0: m.d, z0: cam.z, wx: cam.x + m.x / cam.z, wy: cam.y + m.y / cam.z };
+  }
+  function movePinch() {
+    var m = pinchMid();
+    cam.z = clampZ(pinch.z0 * m.d / pinch.d0);
+    cam.x = pinch.wx - m.x / cam.z; cam.y = pinch.wy - m.y / cam.z;
+    applyCam();
+  }
+  function lift(ev) {
+    if (!touches[ev.pointerId]) return false;
+    delete touches[ev.pointerId];
+    if (!pinch) return false;
+    if (tlist().length < 2) pinch = null;
+    return true;
+  }
+
   svg.addEventListener("pointerdown", function (ev) {
-    if (ev.button > 0 || act) return;
+    if (ev.pointerType === "touch") {
+      touches[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+      var n = tlist().length;
+      if (n === 2) {
+        if (act) endAct({ pointerId: act.pid }, true);
+        Object.keys(touches).forEach(function (k) { try { svg.setPointerCapture(Number(k)); } catch (e) { /* ignore */ } });
+        startPinch();
+        ev.preventDefault();
+        return;
+      }
+      if (n > 2 || pinch) return;
+    }
     var ae = document.activeElement;
     if (ae && ae !== document.body && host.contains(ae) && /^(INPUT|SELECT)$/.test(ae.tagName)) ae.blur();
+    if (act) return;
+    var start = { x: ev.clientX, y: ev.clientY };
+    if (ev.button === 1) {
+      act = { kind: "pan", start: start, cx: cam.x, cy: cam.y, moved: true, pid: ev.pointerId };
+      try { svg.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ }
+      ev.preventDefault();
+      return;
+    }
+    if (ev.button > 0) return;
     var g = toGrid(ev);
     if (!g) return;
     var tgt = ev.target, th = tgt.closest(".th"), lp = tgt.closest(".lp"), lw = tgt.closest(".lw-hit");
-    var start = { x: ev.clientX, y: ev.clientY };
     if (tool === "wire" || th) {
       var s = th ? ends(partOf(Number(th.getAttribute("data-id"))))[Number(th.getAttribute("data-end"))] : snapG(g);
       act = { kind: "wire", start: start, from: th ? Number(th.getAttribute("data-id")) : null };
@@ -1329,22 +1501,15 @@
       select(Number(lw.getAttribute("data-w")));
       act = { kind: "tap", start: start };
     } else {
-      act = { kind: "pan", start: start, sl: board.scrollLeft, st: board.scrollTop, wy: window.scrollY, touch: ev.pointerType === "touch", moved: false };
+      act = { kind: "pan", start: start, cx: cam.x, cy: cam.y, moved: false };
     }
     act.pid = ev.pointerId;
     try { svg.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ }
-    if (act.kind !== "pan") ev.preventDefault();
+    ev.preventDefault();
   });
-  svg.addEventListener("pointermove", function (ev) {
-    if (!act || ev.pointerId !== act.pid) return;
-    var dx = ev.clientX - act.start.x, dy = ev.clientY - act.start.y, far = Math.hypot(dx, dy) > 5;
-    if (act.kind === "pan") {
-      if (!far && !act.moved) return;
-      act.moved = true;
-      board.scrollLeft = act.sl - dx;
-      if (act.touch) window.scrollTo(window.scrollX, act.wy - dy); else board.scrollTop = act.st - dy;
-      return;
-    }
+  /* what a drag does at a screen point: used by the pointer and by the edge auto-pan */
+  function dragAt(ev) {
+    if (!act) return;
     var g = toGrid(ev);
     if (!g) return;
     if (act.kind === "wire") {
@@ -1353,20 +1518,39 @@
       if (same(e, drawing.s)) drawing.h = null;
       drawing.e = e;
       frame();
-    } else if (act.kind === "move") {
-      if (!far && !act.moved) return;
-      var p = act.p, nx = Math.round(g.x) - act.off[0], ny = Math.round(g.y) - act.off[1];
-      if (!act.moved) { act.moved = true; dragging = true; }
-      var ox = p.x, oy = p.y;
-      p.x = nx; p.y = ny;
+    } else if (act.kind === "move" && act.moved) {
+      var p = act.p, ox = p.x, oy = p.y;
+      p.x = Math.round(g.x) - act.off[0]; p.y = Math.round(g.y) - act.off[1];
       clampPart(p);
       if (p.x !== ox || p.y !== oy) { S.wires = follow(act.pl, p); frame(); }
     }
+  }
+  svg.addEventListener("pointermove", function (ev) {
+    if (touches[ev.pointerId]) {
+      touches[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+      if (pinch) { movePinch(); return; }
+    }
+    if (!act || ev.pointerId !== act.pid) return;
+    var dx = ev.clientX - act.start.x, dy = ev.clientY - act.start.y, far = Math.hypot(dx, dy) > 5;
+    if (act.kind === "pan") {
+      if (!far && !act.moved) return;
+      act.moved = true;
+      cam.x = act.cx - dx / cam.z; cam.y = act.cy - dy / cam.z;
+      applyCam();
+      return;
+    }
+    if (act.kind === "move" && !act.moved) {
+      if (!far) return;
+      act.moved = true; dragging = true;
+    }
+    dragAt(ev);
+    if (act.kind === "wire" || (act.kind === "move" && act.moved)) edgePan(ev, dragAt);
   });
   function endAct(ev, cancel) {
     if (!act || (ev && ev.pointerId !== act.pid)) return;
     var a = act;
     act = null;
+    edge = null;
     try { svg.releasePointerCapture(a.pid); } catch (e) { /* ignore */ }
     if (a.kind === "wire") {
       var d = drawing;
@@ -1394,8 +1578,77 @@
       select(null);
     }
   }
-  svg.addEventListener("pointerup", function (ev) { endAct(ev, false); });
-  svg.addEventListener("pointercancel", function (ev) { endAct(ev, true); });
+  svg.addEventListener("pointerup", function (ev) { if (lift(ev)) return; endAct(ev, false); });
+  svg.addEventListener("pointercancel", function (ev) { lift(ev); endAct(ev, true); });
+
+  /* zooming with the mouse wheel or a trackpad */
+  var hintAt = 0, hintT = 0;
+  function showHint() {
+    var now = Date.now();
+    if (now - hintAt < 8000) return;
+    hintAt = now;
+    el.hint.textContent = (/Mac|iPhone|iPad/.test(navigator.platform || "") ? "Hold ⌘ or Ctrl" : "Hold Ctrl") + " and scroll to zoom";
+    el.hint.classList.add("on");
+    clearTimeout(hintT);
+    hintT = setTimeout(function () { el.hint.classList.remove("on"); }, 1500);
+  }
+  board.addEventListener("wheel", function (ev) {
+    var unit = ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? VH : 1;
+    if (ev.ctrlKey || ev.metaKey) {
+      ev.preventDefault();
+      var d = Math.max(-60, Math.min(60, ev.deltaY * unit));
+      zoomTo(cam.z * Math.exp(-d * 0.006), ev.clientX, ev.clientY);
+    } else if (full) {
+      ev.preventDefault();
+      var dx = ev.deltaX * unit, dy = ev.deltaY * unit;
+      if (ev.shiftKey && !dx) { dx = dy; dy = 0; }
+      cam.x += dx / cam.z; cam.y += dy / cam.z;
+      applyCam();
+    } else showHint();
+  }, { passive: false });
+  /* Safari sends trackpad pinches as gesture events */
+  var gz = 0;
+  board.addEventListener("gesturestart", function (ev) { ev.preventDefault(); gz = tlist().length ? 0 : cam.z; });
+  board.addEventListener("gesturechange", function (ev) { ev.preventDefault(); if (gz) zoomTo(gz * ev.scale, ev.clientX, ev.clientY); });
+  board.addEventListener("gestureend", function (ev) { ev.preventDefault(); gz = 0; });
+
+  /* the zoom buttons, slider and full screen */
+  host.querySelector(".lab-cam").addEventListener("click", function (ev) {
+    var b = ev.target.closest("button");
+    if (!b) return;
+    var z = b.getAttribute("data-zoom");
+    if (z === "fit") fitView();
+    else if (z === "100") zoomTo(1);
+    else if (z) zoomStep(Number(z));
+    else if (b.getAttribute("data-do") === "full") setFull(!full);
+  });
+  el.zr.addEventListener("input", function () { var lo = zmin(); zoomTo(lo * Math.pow(ZMAX / lo, Number(el.zr.value) / 1000)); });
+
+  /* the bar under the board makes it taller or shorter */
+  var HKEY = "dsj-lab-h", gd = null;
+  function setH(h, keep) {
+    h = Math.round(Math.max(240, Math.min(2400, h)));
+    board.style.height = h + "px";
+    if (keep) { try { localStorage.setItem(HKEY, String(h)); } catch (e) { /* not kept */ } }
+  }
+  el.grip.addEventListener("pointerdown", function (ev) {
+    if (ev.button > 0) return;
+    gd = { y: ev.clientY, h: board.offsetHeight, pid: ev.pointerId };
+    try { el.grip.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ }
+    ev.preventDefault();
+  });
+  el.grip.addEventListener("pointermove", function (ev) { if (gd && ev.pointerId === gd.pid) setH(gd.h + ev.clientY - gd.y); });
+  function gripEnd(ev) { if (gd && ev.pointerId === gd.pid) { gd = null; setH(board.offsetHeight, true); } }
+  el.grip.addEventListener("pointerup", gripEnd);
+  el.grip.addEventListener("pointercancel", gripEnd);
+  el.grip.addEventListener("dblclick", function () { board.style.height = ""; try { localStorage.removeItem(HKEY); } catch (e) { /* ignore */ } });
+  el.grip.addEventListener("keydown", function (ev) {
+    if (ev.key !== "ArrowUp" && ev.key !== "ArrowDown") return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    setH(board.offsetHeight + (ev.key === "ArrowDown" ? 40 : -40), true);
+  });
+
   svg.addEventListener("dblclick", function (ev) {
     var lp = ev.target.closest(".lp");
     if (!lp) return;
@@ -1424,7 +1677,14 @@
     if (!d.moved && Math.hypot(ev.clientX - d.x, ev.clientY - d.y) < 6) return;
     d.moved = true;
     host.classList.add("is-dragging");
-    var g = overBoard(ev) && toGrid(ev);
+    palAt(ev);
+    /* only once the part has been inside the board, so crossing its edge on the way in doesn't move the view */
+    if (overBoard(ev) && !edgeVec(ev)) d.inside = true;
+    if (d.inside && overBoard(ev)) edgePan(ev, palAt); else edge = null;
+  });
+  function palAt(ev) {
+    var d = palDrag, g = d && overBoard(ev) && toGrid(ev);
+    if (!d) return;
     if (g) {
       ghost = fresh(d.t);
       var s = snapG(g);
@@ -1432,11 +1692,12 @@
       clampPart(ghost);
     } else ghost = null;
     frame();
-  });
+  }
   function palEnd(ev, cancel) {
     var d = palDrag;
     if (!d || ev.pointerId !== d.pid) return;
     palDrag = null;
+    edge = null;
     host.classList.remove("is-dragging");
     var g = ghost;
     ghost = null;
@@ -1470,12 +1731,6 @@
       buildTools(); save(); refresh();
     } else if (b.hasAttribute("data-ex")) {
       loadExample(S.mode, Number(b.getAttribute("data-ex")));
-    } else if (b.getAttribute("data-zoom") === "fit") {
-      fitView(false);
-    } else if (b.hasAttribute("data-zoom")) {
-      var Z = [1, 1.25, 1.5, 2, 2.5, 3], dz = Number(b.getAttribute("data-zoom"));
-      var nz = dz > 0 ? Z.filter(function (z) { return z > zoom + 0.01; })[0] : Z.filter(function (z) { return z < zoom - 0.01; }).pop();
-      if (nz) { var cxs = (board.scrollLeft + board.clientWidth / 2) / zoom, cys = (board.scrollTop + board.clientHeight / 2) / zoom; setZoom(nz); board.scrollLeft = cxs * zoom - board.clientWidth / 2; board.scrollTop = cys * zoom - board.clientHeight / 2; }
     } else if (b.getAttribute("data-do") === "undo") undo();
     else if (b.getAttribute("data-do") === "redo") redo();
     else if (b.getAttribute("data-do") === "clear") {
@@ -1526,10 +1781,15 @@
     else if ((k === "r" || k === "R") && p) { ev.preventDefault(); rotate(p); }
     else if ((k === "w" || k === "W")) { tool = tool === "wire" ? "move" : "wire"; buildTools(); }
     else if (k === "m" || k === "M") { tool = "move"; buildTools(); }
+    else if (k === "+" || k === "=") { ev.preventDefault(); zoomStep(1); }
+    else if (k === "-" || k === "_") { ev.preventDefault(); zoomStep(-1); }
+    else if (k === "0") { ev.preventDefault(); fitView(); }
+    else if (k === "f" || k === "F") { ev.preventDefault(); setFull(!full); }
     else if (k === "Escape") {
       if (act) endAct({ pointerId: act.pid }, true);
       else if (tool === "wire") { tool = "move"; buildTools(); }
       else if (sel) select(null);
+      else if (full) setFull(false);
     } else if (p && k.indexOf("Arrow") === 0) {
       ev.preventDefault();
       nudge(p, k === "ArrowLeft" ? -1 : k === "ArrowRight" ? 1 : 0, k === "ArrowUp" ? -1 : k === "ArrowDown" ? 1 : 0);
@@ -1546,14 +1806,17 @@
     if (typeof saved.nodes === "boolean") S.nodes = saved.nodes;
   }
   var want = (location.search.match(/[?&]mode=(dc|ac)\b/) || [])[1];
+  try { var hh = Number(localStorage.getItem(HKEY)); if (hh >= 240) setH(hh); } catch (e) { /* ignore */ }
   if (start && start.parts.length) {
     apply(start);
+    if (nearEdge()) centre();
     if (want && want !== S.mode) S.mode = want;
     buildTools();
     buildInsp();
     commit();
   } else loadExample(want || (start ? start.mode : "dc"), 0);
   if (want && history.replaceState) history.replaceState(null, "", location.pathname + location.hash);
-  setZoom(board.clientWidth < 600 ? 1.5 : 1);
-  if (zoom > 1) fitView(true);
+  fitStart();
+  if (window.ResizeObserver) new ResizeObserver(function () { onResize(false); }).observe(board);
+  else window.addEventListener("resize", function () { onResize(false); });
 })();
